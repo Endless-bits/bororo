@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anybody, Hanken_Grotesk } from "next/font/google";
 import { INDEXAR, MARCA, SITIO } from "@/lib/config";
+import { Foco } from "@/componentes/Foco";
 import "./estilos.css";
 
 const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody", display: "swap" });
@@ -20,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#0B0B0D", colorScheme: "dark" }
 export default function Raiz({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CO" className={`${anybody.variable} ${hanken.variable}`}>
-      <body>{children}</body>
+      <body>{children}<Foco /></body>
     </html>
   );
 }

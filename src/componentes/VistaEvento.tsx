@@ -37,6 +37,17 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
   const afin = (y: Evento) => y.categorias.some((k) => ev.categorias.includes(k));
   const relacionados = [...otros.filter(afin), ...otros.filter((y) => !afin(y))].slice(0, 4);
 
+  /* Escape hace lo mismo que "Volver". Con el formulario abierto, solo cierra el formulario. */
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.repeat || e.isComposing || e.defaultPrevented) return;
+      if (document.querySelector("dialog[open]")) return;
+      document.querySelector<HTMLElement>("[data-back]")?.click();
+    };
+    addEventListener("keydown", tecla);
+    return () => removeEventListener("keydown", tecla);
+  }, []);
+
   async function comparte() {
     registraClic(ev.slug, "compartir");
     const url = `${location.origin}/evento/${ev.slug}`;

@@ -44,9 +44,12 @@ export function despega(capa: HTMLElement, v: Vuelo) {
     uno(capa, "[data-bg]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
     v.fly.style.visibility = "hidden";
   }
+  // Solo en vuelo pasa por encima de todo; quieto, se desliza debajo de la barra de "Volver".
+  destino.style.zIndex = "5";
   const a = destino.animate([{ transform: desde(v.medida, destino) }, { transform: "none" }], { duration: 400, easing: SAL });
   const listo = () => {
     v.fly.style.visibility = "";
+    destino.style.zIndex = "";
   };
   a.onfinish = listo;
   a.oncancel = listo;
@@ -76,6 +79,7 @@ export function aterriza(capa: HTMLElement, origen: HTMLElement | null, fin: () 
     x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: "forwards" }),
   );
   uno(capa, "[data-bg]")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in-out", fill: "forwards" });
+  destino.style.zIndex = "5";
   destino.animate([{ transform: "none" }, { transform: desde(mide(origen), destino) }], {
     duration: 380,
     easing: SAL,

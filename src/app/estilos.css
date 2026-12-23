@@ -15,6 +15,7 @@ body{margin:0}
 :where(.app) h1,:where(.app) h2,:where(.app) p{margin:0}
 :where(.app) a{color:inherit}
 .app :focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+[data-puntero] .app :focus-visible{outline:0}
 .app .search input:focus-visible,.app .inp input:focus-visible{outline:0}
 .track :focus-visible,.rail>:focus-visible{outline-offset:-3px}
 :where(.app) svg{display:block;flex:none}
@@ -119,7 +120,7 @@ body{margin:0}
 .bar .round,.bar .vol{background:var(--s2)}
 .vol{display:flex!important;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px!important;border-radius:99px;font-weight:600!important}
 .ev{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"fly" "tit" "facts" "buy" "more"}
-.evfly{grid-area:fly;position:relative;z-index:5;border-radius:26px}
+.evfly{grid-area:fly;position:relative;border-radius:26px}
 .ev h1{grid-area:tit;padding-top:22px;font:900 40px/.92 var(--tit);font-stretch:84%;letter-spacing:-.025em;text-wrap:balance}
 .facts{grid-area:facts;padding-top:12px;display:grid;gap:4px}
 .lk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
