@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { Texto } from "@/componentes/Texto";
+import { CORREO, MARCA, RESPONSABLE } from "@/lib/config";
+
+export const metadata: Metadata = { title: "Tratamiento de datos personales", alternates: { canonical: "/datos-personales" } };
+
+export default function DatosPersonales() {
+  return (
+    <Texto titulo="Tratamiento de datos personales">
+      <h2>Quién responde por tus datos</h2>
+      <p>{RESPONSABLE}, responsable de {MARCA}. Correo: {CORREO}.</p>
+      <h2>Qué guardamos</h2>
+      <ul>
+        <li>Tu número de WhatsApp, solo si lo dejas en “Busco boleta” o “Tengo boleta”.</li>
+        <li>El evento, la cantidad y, si los escribes, el tipo de boleta y el precio.</li>
+        <li>La fecha en que aceptaste.</li>
+      </ul>
+      <h2>Para qué lo usamos</h2>
+      <p>Para escribirte por WhatsApp sobre ese evento y avisarte cuando se active la reventa. No mostramos tu número ni se lo entregamos a otras personas o empresas para sus propios fines.</p>
+      <h2>Dónde se guarda</h2>
+      <p>En los servidores de nuestros proveedores de base de datos y alojamiento, que pueden estar fuera de Colombia y lo guardan por encargo nuestro.</p>
+      <h2>Tus derechos</h2>
+      <p>Puedes conocer, corregir o borrar tus datos, pedir prueba de tu autorización y retirarla cuando quieras. Escríbenos a {CORREO}. Si crees que no cumplimos, puedes quejarte ante la Superintendencia de Industria y Comercio.</p>
+      <h2>Medición</h2>
+      <p>Contamos cuántas veces se toca “Ver boletería oficial” y “Compartir” en cada evento, sin saber quién lo hizo. Para evitar abusos guardamos temporalmente una huella cifrada del origen del envío, no tu dirección IP.</p>
+    </Texto>
+  );
+}
