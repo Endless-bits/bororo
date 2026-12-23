@@ -258,36 +258,35 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
     return () => ro.disconnect();
   }, []);
 
-  /* Entrada escalonada: 50 ms entre tarjetas */
+  /* Entrada escalonada: 50 ms entre tarjetas. Las que faltan por verse esperan 18 px más
+     abajo y suben al aparecer; nunca se vuelven transparentes, porque en el celular ya
+     están a la vista cuando el observador avisa y se vería un salto negro. */
   const vistas = useRef(new WeakSet<Element>());
   const ojo = useRef<IntersectionObserver | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const h = home.current;
     if (!h) return;
     const primera = !ojo.current;
     ojo.current ??= new IntersectionObserver(
       (es) => {
         let i = 0;
-        const quieto = pocoMovimiento();
         for (const x of es) {
           if (!x.isIntersecting) continue;
           ojo.current?.unobserve(x.target);
-          x.target.animate(
-            quieto
-              ? [{ opacity: 0 }, { opacity: 1 }]
-              : [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
-            { duration: quieto ? 150 : 280, delay: quieto ? 0 : Math.min(i++, 4) * 50, easing: SAL, fill: "backwards" },
-          );
+          (x.target as HTMLElement).style.translate = "";
+          x.target.animate([{ translate: "0 18px" }, { translate: "none" }], { duration: 280, delay: Math.min(i++, 4) * 50, easing: SAL, fill: "backwards" });
         }
       },
       { rootMargin: "0px 0px -4% 0px" },
     );
-    h.querySelectorAll(".card").forEach((c) => {
+    const quieto = pocoMovimiento();
+    h.querySelectorAll<HTMLElement>(".card").forEach((c) => {
       if (vistas.current.has(c)) return;
       vistas.current.add(c);
       // Las que ya se ven al cargar entraron con CSS; repetirlas haría un parpadeo.
       const r = c.getBoundingClientRect();
-      if (primera && r.top < innerHeight * 0.96 && r.left < innerWidth) return;
+      if (quieto || (primera && r.top < innerHeight * 0.96 && r.left < innerWidth)) return;
+      c.style.translate = "0 18px";
       ojo.current?.observe(c);
     });
   });
