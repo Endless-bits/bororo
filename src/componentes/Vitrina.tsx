@@ -6,7 +6,7 @@ import { CATEGORIAS, FERIA, MARCA } from "@/lib/config";
 import { diasEntre, fechaCorta, finDeSemana, hoyEnCali, llano, partes, suma } from "@/lib/fechas";
 import { aterriza, despega, mide, pocoMovimiento, SAL, type Vuelo } from "@/lib/movimiento";
 import type { Evento } from "@/lib/tipos";
-import { Abajo, Atras, Chulo, Equis, Lupa, Pausa, Seguir } from "./Iconos";
+import { Abajo, Atras, Chulo, Equis, Lupa } from "./Iconos";
 import { Pie } from "./Pie";
 import { Flyer, Tarjeta } from "./Tarjeta";
 import { VistaEvento } from "./VistaEvento";
@@ -50,7 +50,6 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
   const [f, setF] = useState<Filtros>(VACIO);
   const [tocado, setTocado] = useState(false);
   const [ciudad, setCiudad] = useState(false);
-  const [pausada, setPausada] = useState(false);
   const [fondo, setFondo] = useState<string>();
 
   const filtra = (cambio: Partial<Filtros>) => {
@@ -344,7 +343,7 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
           </header>
 
           {!q && (
-            <section className={"hero" + (pausada ? " quieto" : "")}>
+            <section className="hero">
               <div className="arc" aria-hidden="true">
                 <div className="wheel" data-wheel>
                   {rueda.length > 0 && Array.from({ length: SITIOS_RUEDA }, (_, i) => {
@@ -362,9 +361,6 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
                 </div>
               </div>
               <h1>¿Pa’ dónde vamos?</h1>
-              <button type="button" className="round pausa tap" aria-label={pausada ? "Reanudar movimiento" : "Pausar movimiento"} onClick={() => setPausada(!pausada)}>
-                {pausada ? <Seguir /> : <Pausa />}
-              </button>
             </section>
           )}
 

@@ -50,10 +50,9 @@ body{margin:0}
 .wheel{position:absolute;left:50%;top:calc(var(--w)*.625 + var(--R) + 6px);width:0;height:0;animation:gira 200s linear infinite}
 .wheel a{position:absolute;left:calc(var(--w)/-2);top:calc(var(--w)*-.625);width:var(--w)}
 .wheel .fly{border-radius:20px}
-.hero.quieto .wheel,[inert] .wheel{animation-play-state:paused}
+[inert] .wheel{animation-play-state:paused}
 @keyframes gira{to{transform:rotate(-360deg)}}
 .hero h1{position:relative;text-align:center;font:900 58px/.88 var(--tit);font-stretch:92%;letter-spacing:-.025em;padding:0 var(--m);text-wrap:balance}
-.pausa{position:absolute!important;right:max(var(--m),calc((100cqw - 1184px)/2 + var(--m)));bottom:0;z-index:2;background:var(--s2)!important}
 
 /* filtros */
 .filters{display:flex;flex-direction:column;gap:10px;padding-top:26px}
