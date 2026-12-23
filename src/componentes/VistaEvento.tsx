@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { SIN_LUGAR } from "@/lib/config";
+import { MARCA, SIN_LUGAR } from "@/lib/config";
 import { cuando, pesos } from "@/lib/fechas";
 import { registraClic } from "@/lib/clics";
 import type { Evento, Modo } from "@/lib/tipos";
@@ -26,6 +26,8 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
   const [aviso, setAviso] = useState(0);
 
   const pasado = ev.fecha < hoy;
+  /* Los flyers hechos por nosotros se guardan como "ilustracion-….jpg" */
+  const ilustracion = !!ev.flyer?.includes("/ilustracion-");
   const buscan = ev.buscan + (enviados["busco"] ? 1 : 0);
   const venden = ev.venden + (enviados["tengo"] ? 1 : 0);
   const mapa = ev.lugar
@@ -83,7 +85,7 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
             data-evfly
             style={fondoFlyer ? ({ background: `center/cover url("${fondoFlyer}")` } as CSSProperties) : undefined}
           >
-            <Flyer ev={ev} pasado={pasado} sizes="(min-width: 760px) 440px, 100vw" alt={`Flyer de ${ev.nombre}`} urgente />
+            <Flyer ev={ev} pasado={pasado} sizes="(min-width: 760px) 440px, 100vw" alt={`${ilustracion ? "Ilustración" : "Flyer"} de ${ev.nombre}`} urgente />
           </span>
           <h1 data-rise>{ev.nombre}</h1>
           <div className="facts" data-rise>
@@ -130,6 +132,7 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
             {ev.descripcion && (
               <div><h2>De qué va</h2><p style={{ color: "#C9C9D0", maxWidth: "52ch" }}>{ev.descripcion}</p></div>
             )}
+            {ilustracion && <p className="nota">La imagen es una ilustración de {MARCA}, no el flyer oficial del evento.</p>}
           </div>
         </main>
         {relacionados.length > 0 && (
