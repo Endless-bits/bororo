@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     deviceSizes: [828],
     imageSizes: [],
     // 31 días: con las 4 horas por defecto se podría pasar el límite mensual de Vercel.
-    // Esta caché no se puede vaciar: para cambiar un flyer hay que subirlo con otro nombre.
+    // Para cambiar un flyer, lo más simple es subirlo con otro nombre; si no, hay que borrar la copia en Vercel.
     minimumCacheTTL: 2678400,
     // Los flyers pueden venir de Supabase; de ningún otro lado.
     remotePatterns: supabase ? [{ protocol: "https", hostname: supabase, pathname: "/storage/v1/object/public/flyers/**" }] : [],
