@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     // Un solo ancho: los flyers se comprimen pero no se reescalan, así se ven como en el prototipo
     deviceSizes: [828],
     imageSizes: [],
+    // 31 días: con las 4 horas por defecto se podría pasar el límite mensual de Vercel.
+    // Esta caché no se puede vaciar: para cambiar un flyer hay que subirlo con otro nombre.
+    minimumCacheTTL: 2678400,
     // Los flyers pueden venir de Supabase; de ningún otro lado.
     remotePatterns: supabase ? [{ protocol: "https", hostname: supabase, pathname: "/storage/v1/object/public/flyers/**" }] : [],
     // Solo para comparar con el prototipo sin recomprimir los flyers
