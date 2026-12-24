@@ -123,6 +123,16 @@ body{margin:0}
 .evfly{grid-area:fly;position:relative;border-radius:26px}
 .ev h1{grid-area:tit;padding-top:22px;font:900 40px/.92 var(--tit);font-stretch:84%;letter-spacing:-.025em;text-wrap:balance}
 .facts{grid-area:facts;padding-top:12px;display:grid;gap:4px}
+.mapa{position:relative;isolation:isolate;height:160px;margin-top:10px;border-radius:22px;overflow:hidden;background:var(--s1)}
+.mapa img{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none}
+/* La punta del alfiler, no su centro, marca el lugar */
+.mapa .alfiler{position:absolute;left:50%;top:50%;translate:-50% -36.5px;filter:drop-shadow(0 3px 6px #000a)}
+.mapa.espero :is(img,.alfiler){animation:fun .2s ease-out}
+.mapa .toca{position:absolute;inset:0}
+.bajomapa{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.creditos{flex:1 0 96px;text-align:right;font-size:11px;line-height:1.4;color:var(--mu)}
+.creditos a{text-decoration:none;white-space:nowrap}
+.creditos a:hover{text-decoration:underline}
 .lk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
 .lk:hover{text-decoration-thickness:2px}
 .buy{grid-area:buy;padding-top:12px;display:grid;gap:14px}
@@ -202,6 +212,7 @@ dialog.app::backdrop{background:none}
   .ev{grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:48px;grid-template-areas:"tit tit tit" "facts fly buy" "more fly buy"}
   .ev h1{font-size:76px;text-align:center;padding:10px 0 30px;line-height:.88}
   .facts{padding-top:4px;font-size:18px}
+  .mapa{height:240px}
   .buy{padding-top:0;align-content:start;gap:20px}
   .acts{grid-template-columns:1fr}
   .act{height:68px;font-size:19px!important}

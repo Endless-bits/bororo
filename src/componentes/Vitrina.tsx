@@ -6,6 +6,7 @@ import { CATEGORIAS, FERIA, MARCA } from "@/lib/config";
 import { diasEntre, fechaCorta, finDeSemana, hoyEnCali, llano, partes, suma } from "@/lib/fechas";
 import { aterriza, despega, mide, pocoMovimiento, SAL, type Vuelo } from "@/lib/movimiento";
 import type { Evento } from "@/lib/tipos";
+import { useAcerca } from "@/lib/useAcerca";
 import { Abajo, Atras, Chulo, Equis, Lupa } from "./Iconos";
 import { Pie } from "./Pie";
 import { Flyer, Tarjeta } from "./Tarjeta";
@@ -56,6 +57,8 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
     setTocado(true);
     setF((x) => ({ ...x, ...cambio }));
   };
+
+  const acerca = useAcerca(eventos, hoy);
 
   /* Filtros ↔ dirección, para poder compartir "Salsa en Feria" */
   useEffect(() => {
@@ -318,7 +321,7 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
 
   return (
     <>
-      <div className={"app pagina" + (tocado ? "" : " carga")} ref={home}>
+      <div className={"app pagina" + (tocado ? "" : " carga")} ref={home} {...acerca}>
         <div className="scr">
           <header className="top">
             <div className="wrap">
@@ -415,7 +418,7 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
       </div>
 
       {abierto && (
-        <div className="app capa" key={abierto.slug}>
+        <div className="app capa" key={abierto.slug} {...acerca}>
           <div className="lay" ref={capa}>
             <VistaEvento
               ev={abierto} eventos={eventos} hoy={hoy} onAbrir={abre} fondoFlyer={fondo} onVerMas={() => vuelve(true)}

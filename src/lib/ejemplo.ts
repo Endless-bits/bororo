@@ -1,5 +1,15 @@
 import type { Evento } from "./tipos";
 
+/** Dónde queda cada lugar de ejemplo: latitud y longitud, según OpenStreetMap. */
+const PUNTOS: Record<string, [number, number]> = {
+  "Teatro al Aire Libre Los Cristales": [3.44476, -76.54652],
+  "Arena Cañaveralejo": [3.41061, -76.54834],
+  "Estadio Pascual Guerrero": [3.42991, -76.54112],
+  "Teatro Municipal": [3.44918, -76.53582],
+  "Centro de Eventos Valle del Pacífico": [3.52838, -76.49758],
+  "Teatro Jorge Isaacs": [3.45319, -76.53219],
+};
+
 /**
  * Eventos INVENTADOS del prototipo. Solo se usan mientras no haya base de datos
  * conectada, para trabajar el diseño. Nunca se deben publicar como reales.
@@ -9,7 +19,8 @@ const e = (
   categorias: string[], artistas: string[], descripcion: string, buscan: number, venden: number,
   destacado: number | null = null, rueda: number | null = null, flyer: string | null = `/flyers/${slug}.jpg`,
 ): Evento => ({
-  slug, nombre, fecha, hora, lugar, direccion: null, precio, categorias, artistas, descripcion, flyer,
+  slug, nombre, fecha, hora, lugar, direccion: null,
+  latitud: lugar ? PUNTOS[lugar]?.[0] : null, longitud: lugar ? PUNTOS[lugar]?.[1] : null, precio, categorias, artistas, descripcion, flyer,
   boleteria: "https://example.com/boleteria", destacado, rueda, buscan, venden,
 });
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { hoyEnCali } from "@/lib/fechas";
 import type { Evento } from "@/lib/tipos";
+import { useAcerca } from "@/lib/useAcerca";
 import { Atras } from "./Iconos";
 import { VistaEvento } from "./VistaEvento";
 
@@ -16,8 +17,9 @@ export function PaginaEvento({ ev, eventos, hoy: hoyServidor, fijo }: {
 }) {
   const router = useRouter();
   const hoy = useSyncExternalStore(nada, () => (fijo ? hoyServidor : hoyEnCali()), () => hoyServidor);
+  const acerca = useAcerca(eventos, hoy);
   return (
-    <div className="app pagina">
+    <div className="app pagina" {...acerca}>
       <div className="lay">
         <VistaEvento
           ev={ev} eventos={eventos} hoy={hoy} onVerMas={() => router.push("/")}

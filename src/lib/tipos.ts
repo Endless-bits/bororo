@@ -7,6 +7,9 @@ export type Evento = {
   hora: string;
   lugar: string | null;
   direccion: string | null;
+  /** Punto del lugar en el mapa. Sin él no hay mapa, solo el enlace. */
+  latitud?: number | null;
+  longitud?: number | null;
   precio: number | null;
   categorias: string[];
   artistas: string[];

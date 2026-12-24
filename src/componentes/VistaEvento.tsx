@@ -5,10 +5,12 @@ import { createPortal } from "react-dom";
 import { MARCA, SIN_LUGAR } from "@/lib/config";
 import { cuando, pesos } from "@/lib/fechas";
 import { registraClic } from "@/lib/clics";
+import { tienePunto } from "@/lib/mapas";
 import type { Evento, Modo } from "@/lib/tipos";
 import { Compartir, Pin } from "./Iconos";
 import { Flyer, Tarjeta, type Abrir } from "./Tarjeta";
 import { Hoja } from "./Hoja";
+import { Mapa } from "./Mapa";
 
 /** Contenido de un evento. Lo usan la capa sobre la home y la página completa. */
 export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onVerMas }: {
@@ -69,6 +71,10 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
     }
   }
 
+  const enlaceMapa = mapa && (
+    <a className="lk" style={{ gap: 8, justifySelf: "start" }} href={mapa} target="_blank" rel="noopener"><Pin />Ver en el mapa</a>
+  );
+
   return (
     <>
       <div className="bg" data-bg />
@@ -91,9 +97,9 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
           <div className="facts" data-rise>
             <span style={{ fontWeight: 600 }}>{cuando(ev.fecha, ev.hora)}</span>
             <span style={{ color: "#A9A9B2" }}>{ev.lugar ?? SIN_LUGAR}</span>
-            {mapa && (
-              <a className="lk" style={{ gap: 8, justifySelf: "start" }} href={mapa} target="_blank" rel="noopener"><Pin />Ver en el mapa</a>
-            )}
+            {mapa && !pasado && tienePunto(ev) ? (
+              <Mapa key={ev.slug} latitud={ev.latitud} longitud={ev.longitud} href={mapa}>{enlaceMapa}</Mapa>
+            ) : enlaceMapa}
           </div>
           <div className="buy" data-rise>
             {pasado ? (
