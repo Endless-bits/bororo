@@ -12,9 +12,11 @@ export default function DatosPersonales() {
       <h2>Qué guardamos</h2>
       <ul>
         <li>Tu número de WhatsApp, solo si lo dejas en “Busco boleta” o “Tengo boleta”.</li>
-        <li>El evento, la cantidad y, si los escribes, el tipo de boleta y el precio.</li>
+        <li>El evento, la cantidad, el precio y, si lo escribes, el tipo de boleta.</li>
         <li>La fecha en que aceptaste.</li>
       </ul>
+      <h2>Qué se publica</h2>
+      <p>Tu solicitud se ve en la página del evento: si buscas o vendes, cuántas boletas, el precio, el tipo y hace cuánto la publicaste. No mostramos tu nombre ni tu número. Con tu enlace privado puedes cambiarla o quitarla cuando quieras; al quitarla, borramos tu número de la lista.</p>
       <h2>Para qué lo usamos</h2>
       <p>Para escribirte por WhatsApp sobre ese evento y avisarte cuando se active la reventa. No mostramos tu número ni se lo entregamos a otras personas o empresas para sus propios fines.</p>
       <h2>Dónde se guarda</h2>

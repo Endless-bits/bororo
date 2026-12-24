@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MARCA, SIN_LUGAR } from "@/lib/config";
+import { CAMBIO, enSolicitudes, escucha } from "@/lib/direccion";
 import { cuando, pesos } from "@/lib/fechas";
 import { registraClic } from "@/lib/clics";
 import { tienePunto } from "@/lib/mapas";
+import { mideLista, type VueloLista } from "@/lib/movimiento";
+import { ordena, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
 import { Contador } from "./Contador";
 import { Compartir, Pin, Sale } from "./Iconos";
@@ -13,6 +16,7 @@ import { Flyer, Tarjeta, type Abrir } from "./Tarjeta";
 import { Hoja } from "./Hoja";
 import { Logo } from "./Logo";
 import { Mapa } from "./Mapa";
+import { Resumen, TodasSolicitudes } from "./Solicitudes";
 
 /** Contenido de un evento. Lo usan la capa sobre la home y la página completa. */
 export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onVerMas }: {
@@ -26,14 +30,73 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
   onVerMas: () => void;
 }) {
   const [hoja, setHoja] = useState<{ modo: Modo; abierta: boolean }>({ modo: "busco", abierta: false });
-  const [enviados, setEnviados] = useState<Record<string, true>>({});
+  /** Lo que acaba de publicar esta persona: se ve de una vez, sin esperar a la base */
+  const [propias, setPropias] = useState<Partial<Record<Modo, Solicitud>>>({});
+  const [traidas, setTraidas] = useState<{ xs: Solicitud[]; ahora: number } | null>(null);
+  const [elegido, setElegido] = useState<Modo | null>(null);
+  const [vuelo, setVuelo] = useState<VueloLista | null>(null);
+  const cuerpo = useRef<HTMLDivElement>(null);
   const [aviso, setAviso] = useState(0);
 
   const pasado = ev.fecha < hoy;
   /* Los flyers hechos por nosotros se guardan como "ilustracion-….jpg" */
   const ilustracion = !!ev.flyer?.includes("/ilustracion-");
-  const buscan = ev.buscan + (enviados["busco"] ? 1 : 0);
-  const venden = ev.venden + (enviados["tengo"] ? 1 : 0);
+  const buscan = ev.buscan + (propias.busco ? 1 : 0);
+  const venden = ev.venden + (propias.tengo ? 1 : 0);
+  /* Next conserva ocultas las páginas anteriores: solo la que está a la vista puede abrir su lista */
+  const [vivo, setVivo] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- el efecto es lo que avisa si la página se ve o se ocultó
+    setVivo(true);
+    return () => setVivo(false);
+  }, []);
+  const abierta = useSyncExternalStore(escucha, enSolicitudes, () => false) && !pasado && vivo;
+
+  const nuevas = Object.values(propias);
+  const todas = [...nuevas, ...(traidas?.xs ?? [])];
+  const hay = { busco: ordena(todas, "busco").length > 0, tengo: ordena(todas, "tengo").length > 0 };
+  const ver: Modo = elegido ?? (hay.tengo || !hay.busco ? "tengo" : "busco");
+  const ahora = traidas?.ahora ?? 0;
+
+  useEffect(() => {
+    if (pasado) return;
+    const corta = new AbortController();
+    fetch(`/api/solicitudes?evento=${ev.slug}`, { signal: corta.signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then((xs: Solicitud[]) => {
+        if (corta.signal.aborted) return;
+        if (enSolicitudes() && new URLSearchParams(location.search).get("ver") === "busco") setElegido("busco");
+        setTraidas({ xs, ahora: Date.now() });
+      });
+    return () => corta.abort();
+  }, [ev.slug, pasado]);
+
+  /* Debajo de la lista, el evento queda vivo pero quieto e inalcanzable */
+  useEffect(() => {
+    if (cuerpo.current) cuerpo.current.inert = abierta;
+  }, [abierta]);
+
+  const rutaLista = (m: Modo) => `/evento/${ev.slug}/boletas${m === "busco" ? "?ver=busco" : ""}`;
+  function abreLista(e: MouseEvent<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || !cuerpo.current) return;
+    e.preventDefault();
+    setVuelo(mideLista(cuerpo.current));
+    setElegido(ver);
+    history.pushState({ capa: (Number(history.state?.capa) || 0) + 1, lista: true }, "", rutaLista(ver));
+    dispatchEvent(new Event(CAMBIO));
+  }
+  function cierraLista() {
+    const vuelve = () => cuerpo.current?.querySelector<HTMLElement>("[data-mas]")?.focus({ preventScroll: true });
+    if (history.state?.lista) {
+      addEventListener("popstate", () => requestAnimationFrame(vuelve), { once: true });
+      history.back();
+    } else {
+      history.replaceState(null, "", `/evento/${ev.slug}`);
+      dispatchEvent(new Event(CAMBIO));
+      requestAnimationFrame(vuelve);
+    }
+  }
   const mapa = ev.lugar
     ? "https://www.google.com/maps/search/?api=1&query=" +
       encodeURIComponent([ev.lugar, ev.direccion, "Cali, Colombia"].filter(Boolean).join(", "))
@@ -48,7 +111,8 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.repeat || e.isComposing || e.defaultPrevented) return;
       if (document.querySelector("dialog[open]")) return;
-      document.querySelector<HTMLElement>("[data-back]")?.click();
+      // El último es el de encima: primero se cierra la lista de solicitudes y luego el evento.
+      Array.from(document.querySelectorAll<HTMLElement>("[data-back]")).filter((x) => x.getClientRects().length).at(-1)?.click();
     };
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
@@ -80,7 +144,7 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
   return (
     <>
       <div className="bg" data-bg />
-      <div className="scr" data-evscr>
+      <div className="scr" data-evscr data-evento ref={cuerpo}>
         <div className="bar" data-fade>
           <div className="wrap">
             {volver}
@@ -116,7 +180,8 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
                   <button type="button" className="act a tap" data-act="busco" onClick={() => setHoja({ modo: "busco", abierta: true })}>Busco boleta</button>
                   <button type="button" className="act b tap" data-act="tengo" onClick={() => setHoja({ modo: "tengo", abierta: true })}>Tengo boleta</button>
                 </div>
-                <Contador buscan={buscan} venden={venden} />
+                <Contador buscan={Math.max(buscan, ordena(todas, "busco").length)} venden={Math.max(venden, ordena(todas, "tengo").length)} ver={ver} hay={hay} onElegir={setElegido} />
+                {hay[ver] && <Resumen ev={ev} todas={todas} ver={ver} ahora={ahora} onAbrir={abreLista} />}
                 {(ev.precio || ev.agotado || ev.boleteria) && (
                   <div className="oficial">
                     {ev.agotado ? <span className="agot"><strong>Agotado</strong></span> : ev.precio ? <span className="desde">Desde <b>${pesos(ev.precio)}</b></span> : null}
@@ -155,14 +220,25 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
         abierta={hoja.abierta}
         onCerrar={() => {
           setHoja((h) => ({ ...h, abierta: false }));
-          document.querySelector<HTMLElement>(`[data-act="${hoja.modo}"]`)?.focus({ preventScroll: true });
+          (abierta ? document.querySelector(".sols") : cuerpo.current)?.querySelector<HTMLElement>(`[data-act="${hoja.modo}"]`)?.focus({ preventScroll: true });
         }}
         onVerMas={() => {
           setHoja((h) => ({ ...h, abierta: false }));
           onVerMas();
         }}
-        onEnviado={() => setEnviados((s) => ({ ...s, [hoja.modo]: true }))}
+        onEnviado={(s) => {
+          setPropias((x) => ({ ...x, [s.modo]: s }));
+          setElegido(s.modo);
+        }}
       />
+      {abierta && (
+        <TodasSolicitudes
+          ev={ev} todas={todas} cargando={!traidas} ver={ver} ahora={ahora} vuelo={vuelo} evento={cuerpo}
+          onVer={(m) => { setElegido(m); history.replaceState(history.state, "", rutaLista(m)); }}
+          onCerrar={() => { setVuelo(null); cierraLista(); }}
+          onPublicar={(modo) => setHoja({ modo, abierta: true })}
+        />
+      )}
       {aviso > 0 && <Aviso key={aviso} fin={() => setAviso(0)} />}
     </>
   );

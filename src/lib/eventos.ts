@@ -4,6 +4,7 @@ import { hayBase, llama, urlFlyer } from "./base";
 import { INDEXAR, MUESTRA_PRECIOS } from "./config";
 import { EJEMPLO } from "./ejemplo";
 import { hoyEnCali } from "./fechas";
+import type { Solicitud } from "./solicitudes";
 import type { Evento } from "./tipos";
 
 type Fila = Evento & { es_ejemplo: boolean };
@@ -37,4 +38,12 @@ async function lee(): Promise<Evento[]> {
         venden: e.venden + (muestra?.venden ?? 0),
       };
     });
+}
+
+/** Solicitudes publicadas de un evento. Se refrescan cada minuto, o al instante si alguien publica, cambia o quita una. */
+export async function traeSolicitudes(slug: string): Promise<Solicitud[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheTag(`solicitudes:${slug}`);
+  return hayBase ? llama<Solicitud[]>("solicitudes", { p_evento: slug }) : [];
 }

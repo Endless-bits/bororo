@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { CATEGORIAS, FERIA, MARCA } from "@/lib/config";
+import { CAMBIO, escucha, slugActual } from "@/lib/direccion";
 import { diasEntre, fechaCorta, finDeSemana, hoyEnCali, llano, partes, suma } from "@/lib/fechas";
 import { aterriza, despega, mide, pocoMovimiento, SAL, type Vuelo } from "@/lib/movimiento";
 import type { Evento } from "@/lib/tipos";
@@ -20,20 +21,6 @@ type Seccion = { titulo: string; sub?: string; clase: string; eventos: Evento[] 
 const VACIO: Filtros = { q: "", cuando: null, dia: null, cat: null };
 const SITIOS_RUEDA = 21;
 
-/* La dirección manda: /evento/x abre la capa, cualquier otra la cierra. */
-const CAMBIO = "vitrina:direccion";
-const escucha = (f: () => void) => {
-  addEventListener("popstate", f);
-  addEventListener(CAMBIO, f);
-  return () => {
-    removeEventListener("popstate", f);
-    removeEventListener(CAMBIO, f);
-  };
-};
-const slugActual = () => {
-  const m = location.pathname.match(/^\/evento\/([^/]+)$/);
-  return m ? decodeURIComponent(m[1]) : null;
-};
 const nada = () => () => {};
 
 export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]; hoy: string; fijo: boolean }) {

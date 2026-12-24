@@ -6,6 +6,8 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 function sinBusqueda(e: BeforeSendEvent) {
   const u = new URL(e.url);
   u.search = "";
+  // El enlace privado de una solicitud va después del #.
+  u.hash = "";
   return { ...e, url: u.href };
 }
 

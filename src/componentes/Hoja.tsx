@@ -6,8 +6,10 @@ import { createPortal } from "react-dom";
 import { MARCA, SIN_LUGAR } from "@/lib/config";
 import { cuando, fechaCorta, pesos } from "@/lib/fechas";
 import { pocoMovimiento } from "@/lib/movimiento";
+import { boletas, PRECIO_MINIMO, tipoValido, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
 import { Equis, Mas, Menos } from "./Iconos";
+import { Precio } from "./Solicitudes";
 
 const CELULAR = /^3\d{9}$/;
 const CHISPAS = [[-168, -74, 24], [-96, -98, -40], [-20, -92, 70], [64, -100, 12], [150, -82, -30], [176, 10, 60], [130, 82, -15], [-60, 78, 35], [-172, 40, -60]];
@@ -18,7 +20,7 @@ type Props = {
   abierta: boolean;
   onCerrar: () => void;
   onVerMas: () => void;
-  onEnviado: () => void;
+  onEnviado: (s: Solicitud) => void;
 };
 
 /** Hoja desde abajo en celular, ventana en escritorio. */
@@ -50,6 +52,8 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
   const cerrando = useRef(false);
   const trampa = useRef<HTMLInputElement>(null);
   const [intento, setIntento] = useState(false);
+  const [clave, setClave] = useState("");
+  const [copiado, setCopiado] = useState(false);
   const [estado, setEstado] = useState<"form" | "enviando" | "error" | "listo">("form");
 
   const busco = modo === "busco";
@@ -57,6 +61,10 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
   const titulo = busco ? "Busco boleta" : "Tengo boleta";
   const telMal = intento && !CELULAR.test(c.tel);
   const aceptaMal = intento && !c.acepta;
+  const precio = Number(c.precio);
+  const precioMal = intento && precio < PRECIO_MINIMO;
+  const tipoMal = !tipoValido(c.tipo);
+  const enlace = clave && `${location.origin}/mi-solicitud#${clave}`;
   const telBonito = [c.tel.slice(0, 3), c.tel.slice(3, 6), c.tel.slice(6)].filter(Boolean).join(" ");
   const clase = "act tap " + (busco ? "a" : "b");
 
@@ -89,8 +97,10 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
 
   async function envia() {
     if (estado === "enviando") return;
-    if (!CELULAR.test(c.tel) || !c.acepta) {
+    if (!CELULAR.test(c.tel) || precio < PRECIO_MINIMO || tipoMal || !c.acepta) {
       setIntento(true);
+      // Lleva a lo primero que falta: en celular puede quedar fuera de la vista.
+      requestAnimationFrame(() => dialogo.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     setEstado("enviando");
@@ -100,12 +110,14 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           evento: ev.slug, modo, celular: c.tel, cantidad: c.cantidad, tipo: c.tipo.trim() || null,
-          precio: c.precio ? Number(c.precio) : null, acepta: c.acepta, web: trampa.current?.value ?? "",
+          precio, acepta: c.acepta, web: trampa.current?.value ?? "",
         }),
       });
       if (!r.ok) throw new Error(String(r.status));
+      const { clave: nueva } = (await r.json()) as { clave?: string };
+      setClave(nueva ?? "");
       setEstado("listo");
-      onEnviado();
+      onEnviado({ modo, cantidad: c.cantidad, precio, tipo: c.tipo.trim() || null, desde: new Date().toISOString() });
     } catch {
       setEstado("error");
     }
@@ -158,31 +170,41 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
                   </div>
                   <div className="fld">
                     <label htmlFor={id + "k"}>Tipo <span className="opt">(opcional)</span></label>
-                    <div className="inp"><input id={id + "k"} type="text" maxLength={40} placeholder="General, VIP…" value={c.tipo} onChange={(e) => c.setTipo(e.target.value)} /></div>
+                    <div className={"inp" + (tipoMal ? " mal" : "")}><input id={id + "k"} aria-invalid={tipoMal} aria-describedby={tipoMal ? id + "ke" : undefined} type="text" maxLength={40} placeholder="General, VIP…" value={c.tipo} onChange={(e) => c.setTipo(e.target.value)} /></div>
                   </div>
                 </div>
+                {tipoMal && <span className="err" role="alert" id={id + "ke"}>En el tipo no van teléfonos ni enlaces.</span>}
                 <div className="fld">
-                  <label htmlFor={id + "p"}>{busco ? "¿Hasta cuánto pagarías?" : "¿En cuánto la vendes?"} <span className="opt">(opcional)</span></label>
-                  <div className="inp">
+                  <label htmlFor={id + "p"}>{busco ? "¿Hasta cuánto pagarías?" : "¿En cuánto la vendes?"}</label>
+                  <div className={"inp" + (precioMal ? " mal" : "")}>
                     <span style={{ color: "#A9A9B2" }}>$</span>
                     <input
                       id={id + "p"} type="text" inputMode="numeric" placeholder="120.000" value={c.precio ? pesos(c.precio) : ""}
+                      required aria-invalid={precioMal} aria-describedby={precioMal ? id + "pe" : undefined}
                       onChange={(e) => c.setPrecio(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8))}
                     />
                     <span className="opt">por boleta</span>
+                  </div>
+                  {precioMal && <span className="err" role="alert" id={id + "pe"}>{c.precio ? "Escribe el precio completo, como 120.000." : "Escribe el precio por boleta."}</span>}
+                </div>
+                <div className="vista">
+                  <small>Así la verán los demás</small>
+                  <div>
+                    <span><b>{boletas(c.cantidad)}</b><small>{[tipoMal ? "" : c.tipo.trim(), "hace poco"].filter(Boolean).join(" · ")}</small></span>
+                    {precio >= PRECIO_MINIMO ? <Precio precio={precio} /> : <span className="pre sin">Tu precio</span>}
                   </div>
                 </div>
                 {/* Trampa para robots: una persona nunca la ve */}
                 <input ref={trampa} name="web" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1 }} />
                 <div>
                   <label className="ok">
-                    <input type="checkbox" checked={c.acepta} onChange={(e) => c.setAcepta(e.target.checked)} />
-                    <span>Acepto que {MARCA} me escriba por WhatsApp sobre este evento. <Link href="/datos-personales" target="_blank" className="legal">Mi número no se comparte con nadie.</Link></span>
+                    <input type="checkbox" aria-invalid={aceptaMal} checked={c.acepta} onChange={(e) => c.setAcepta(e.target.checked)} />
+                    <span>Acepto que {MARCA} publique esta solicitud <b>sin mi nombre ni mi número</b> y me escriba por WhatsApp sobre este evento. <Link href="/datos-personales" target="_blank" style={{ textUnderlineOffset: 4 }}>Cómo cuidamos tus datos</Link></span>
                   </label>
-                  {aceptaMal && <span className="err" role="alert">Marca la casilla para poder avisarte.</span>}
+                  {aceptaMal && <span className="err" role="alert">Marca la casilla para poder publicarla.</span>}
                 </div>
-                <button type="submit" className={clase} aria-busy={estado === "enviando"}>Avísame por WhatsApp</button>
-                {estado === "error" && <span className="err" role="alert">No pudimos guardar tu número. Intenta otra vez.</span>}
+                <button type="submit" className={clase} aria-busy={estado === "enviando"}>Publicar solicitud</button>
+                {estado === "error" && <span className="err" role="alert">No pudimos publicar tu solicitud. Intenta otra vez.</span>}
               </div>
             </form>
           ) : (
@@ -197,11 +219,21 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
                 </div>
               </div>
               <h2 className="h2" style={{ fontSize: 32, lineHeight: 1, textWrap: "balance" }}>
-                {busco ? "Listo. Te avisamos apenas haya boletas." : "Listo. Te avisamos apenas se active la reventa."}
+                Listo. Tu solicitud ya se ve.
               </h2>
-              <p style={{ color: "#A9A9B2" }}>Te escribimos al +57 {telBonito}.</p>
-              <button type="button" className={clase} style={{ width: "100%", marginTop: 8 }} data-first onClick={() => cierra(onCerrar)}>Volver al evento</button>
-              <button type="button" className="lk" style={{ justifyContent: "center" }} onClick={() => cierra(onVerMas)}>Ver más eventos</button>
+              <p style={{ color: "#A9A9B2" }}>Te escribimos al +57 {telBonito} cuando se active la reventa.</p>
+              {enlace && (
+                <div className="enl">
+                  <h3>Guarda tu enlace privado</h3>
+                  <p>Con él cambias el precio o quitas la solicitud cuando ya no la necesites. No lo compartas.</p>
+                  <a className="act a tap" target="_blank" rel="noopener" href={`https://wa.me/57${c.tel}?text=${encodeURIComponent(`Mi solicitud en ${MARCA}: ${ev.nombre}. Para cambiarla o quitarla: ${enlace}`)}`}>Guardarlo en mi WhatsApp</a>
+                  <button type="button" className="act c tap" onClick={() => navigator.clipboard.writeText(enlace).then(() => setCopiado(true), () => {})}><span aria-live="polite">{copiado ? "Enlace copiado" : "Copiar enlace"}</span></button>
+                </div>
+              )}
+              <div className="dosl">
+                <button type="button" className="lk" data-first onClick={() => cierra(onCerrar)}>Volver al evento</button>
+                <button type="button" className="lk" onClick={() => cierra(onVerMas)}>Ver más eventos</button>
+              </div>
             </div>
           )}
         </div>

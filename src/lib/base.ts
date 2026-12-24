@@ -11,13 +11,16 @@ export const hayBase = !!(URL_BASE && LLAVE);
 export const puedeGuardar = hayBase && (!process.env.VERCEL || process.env.VERCEL_ENV === "production");
 export const urlFlyer = (archivo: string) => `${URL_BASE}/storage/v1/object/public/flyers/${encodeURIComponent(archivo)}`;
 
+/** Funciones que solo leen datos públicos: también sirven en las vistas previas. */
+const LECTURA = ["vitrina", "solicitudes"];
+
 /**
- * Llama una función de la base. La llave publicable solo sirve para las tres
- * funciones de la migración: con ella no se puede leer ningún dato personal.
+ * Llama una función de la base. La llave publicable solo sirve para las
+ * funciones de las migraciones: con ella no se puede leer ningún dato personal.
  */
 export async function llama<T>(funcion: string, datos: Record<string, unknown>): Promise<T> {
   if (!URL_BASE || !LLAVE) throw new Error("Falta configurar Supabase");
-  if (funcion !== "vitrina" && !puedeGuardar) throw new Error("Este ambiente es de solo lectura");
+  if (!LECTURA.includes(funcion) && !puedeGuardar) throw new Error("Este ambiente es de solo lectura");
   const r = await fetch(`${URL_BASE}/rest/v1/rpc/${funcion}`, {
     method: "POST",
     headers: { apikey: LLAVE, "Content-Type": "application/json" },
