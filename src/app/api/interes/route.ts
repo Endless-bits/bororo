@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { z } from "zod";
 import { hayBase, llama } from "@/lib/base";
+import { avisaEquipo } from "@/lib/correo";
 
 const Interes = z.object({
   evento: z.string().regex(/^[a-z0-9-]{1,120}$/),
@@ -31,7 +33,10 @@ export async function POST(req: Request) {
       p_evento: d.evento, p_modo: d.modo, p_celular: d.celular, p_cantidad: d.cantidad,
       p_tipo: d.tipo, p_precio: d.precio, p_acepta: d.acepta, p_origen: origen,
     });
-    if (r === "ok") return responde(200);
+    if (r === "ok") {
+      after(() => avisaEquipo(d));
+      return responde(200);
+    }
     return r === "limite" ? responde(429, r) : responde(404, r);
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);

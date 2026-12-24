@@ -24,7 +24,7 @@ El cambio aparece en el sitio en unos cinco minutos, sin volver a publicar. Los 
 
 ## Ver quién busca y quién tiene
 
-Tabla **interesados**. Contiene números de WhatsApp: solo se ve desde el panel de Supabase; el sitio no puede leerla.
+Tabla **interesados**. Contiene números de WhatsApp: solo se ve desde el panel de Supabase; el sitio no puede leerla. Con `RESEND_API_KEY` cada formulario llega también a info@bororo.co.
 
 ## Antes de publicarlo de verdad
 

@@ -18,7 +18,9 @@ export default function DatosPersonales() {
       <h2>Para qué lo usamos</h2>
       <p>Para escribirte por WhatsApp sobre ese evento y avisarte cuando se active la reventa. No mostramos tu número ni se lo entregamos a otras personas o empresas para sus propios fines.</p>
       <h2>Dónde se guarda</h2>
-      <p>En los servidores de nuestros proveedores de base de datos y alojamiento, que pueden estar fuera de Colombia y lo guardan por encargo nuestro.</p>
+      <p>En los servidores de nuestros proveedores de base de datos, alojamiento y correo, que pueden estar fuera de Colombia y lo guardan por encargo nuestro. Nuestro equipo recibe una copia por correo para poder escribirte.</p>
+      <h2>Por cuánto tiempo</h2>
+      <p>Borramos tu número y lo que escribiste a más tardar 6 meses después del evento, o antes si nos lo pides.</p>
       <h2>Tus derechos</h2>
       <p>Puedes conocer, corregir o borrar tus datos, pedir prueba de tu autorización y retirarla cuando quieras. Escríbenos a <a href={`mailto:${CORREO}`}>{CORREO}</a>. Si crees que no cumplimos, puedes quejarte ante la Superintendencia de Industria y Comercio.</p>
       <h2>Medición</h2>
