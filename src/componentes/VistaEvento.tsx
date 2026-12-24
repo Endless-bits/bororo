@@ -121,9 +121,9 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
                     {venden === 1 ? "tiene para vender" : "tienen para vender"}
                   </p>
                 )}
-                {(ev.precio || ev.boleteria) && (
+                {(ev.precio || ev.agotado || ev.boleteria) && (
                   <div className="oficial">
-                    {ev.precio ? <span>Desde <b style={{ fontSize: 20 }}>${pesos(ev.precio)}</b></span> : null}
+                    {ev.agotado ? <b>Boletas agotadas</b> : ev.precio ? <span>Desde <b style={{ fontSize: 20 }}>${pesos(ev.precio)}</b></span> : null}
                     {ev.boleteria && (
                       <a className="lk" href={ev.boleteria} target="_blank" rel="noopener" onClick={() => registraClic(ev.slug, "boleteria")}>Ver boletería oficial</a>
                     )}

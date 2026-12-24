@@ -23,7 +23,7 @@ export function DatosEvento({ ev }: { ev: Evento }) {
       performer: ev.artistas.filter((a) => !/por confirmar/i.test(a)).map((name) => ({ "@type": "PerformingGroup", name })),
       // La oferta es la de la boletería oficial: este sitio no vende.
       offers: ev.boleteria
-        ? { "@type": "Offer", url: ev.boleteria, price: ev.precio ?? undefined, priceCurrency: ev.precio ? "COP" : undefined }
+        ? { "@type": "Offer", url: ev.boleteria, availability: ev.agotado ? "https://schema.org/SoldOut" : undefined, price: ev.precio ?? undefined, priceCurrency: ev.precio ? "COP" : undefined }
         : undefined,
     },
     {

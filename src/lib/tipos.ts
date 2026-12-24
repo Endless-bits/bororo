@@ -10,7 +10,10 @@ export type Evento = {
   /** Punto del lugar en el mapa. Sin él no hay mapa, solo el enlace. */
   latitud?: number | null;
   longitud?: number | null;
+  /** Llega en null mientras MUESTRA_PRECIOS esté apagado */
   precio: number | null;
+  /** Se marca en Supabase: tabla eventos, columna agotado */
+  agotado?: boolean;
   categorias: string[];
   artistas: string[];
   descripcion: string;

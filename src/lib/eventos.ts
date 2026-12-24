@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { hayBase, llama, urlFlyer } from "./base";
-import { INDEXAR } from "./config";
+import { INDEXAR, MUESTRA_PRECIOS } from "./config";
 import { EJEMPLO } from "./ejemplo";
 import { hoyEnCali } from "./fechas";
 import type { Evento } from "./tipos";
@@ -18,7 +18,8 @@ export async function traeEventos(): Promise<{ eventos: Evento[]; hoy: string; f
   cacheLife({ stale: 300, revalidate: 300, expire: 86400 });
   cacheTag("eventos");
   const fija = process.env.FECHA_FIJA;
-  return { eventos: await lee(), hoy: fija || hoyEnCali(), fijo: !!fija };
+  const eventos = (await lee()).map((e) => (MUESTRA_PRECIOS ? e : { ...e, precio: null }));
+  return { eventos, hoy: fija || hoyEnCali(), fijo: !!fija };
 }
 
 async function lee(): Promise<Evento[]> {

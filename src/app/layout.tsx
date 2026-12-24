@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
   title: { default: `Eventos en Cali y boletas para la Feria | ${MARCA}`, template: `%s | ${MARCA}` },
   description:
-    "Los eventos de Cali en un solo lugar: conciertos, fiestas, salsa y Feria de Cali. Mira fechas, lugares y precios, y avisa si buscas o tienes boleta.",
+    "Los eventos de Cali en un solo lugar: conciertos, fiestas, salsa y Feria de Cali. Mira fechas y lugares, y avisa si buscas o tienes boleta.",
   openGraph: { type: "website", locale: "es_CO", siteName: MARCA },
   robots: INDEXAR ? undefined : { index: false, follow: false },
 };

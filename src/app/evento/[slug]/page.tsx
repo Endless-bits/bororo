@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/evento/[slug]">):
   const e = eventos.find((x) => x.slug === slug);
   if (!e) return {};
   const lugar = e.lugar ?? SIN_LUGAR;
-  const precio = e.precio ? ` Boletas desde $${pesos(e.precio)}.` : "";
+  const precio = e.agotado ? " Boletas agotadas en la boletería." : e.precio ? ` Boletas desde $${pesos(e.precio)}.` : "";
   const description = `${e.nombre} en Cali: ${cuando(e.fecha, e.hora)}, ${lugar}.${precio} Avisa si buscas o tienes boleta.`;
   return {
     title: `Boletas ${e.nombre} Cali – ${lugar} – ${fechaCorta(e.fecha)}`,

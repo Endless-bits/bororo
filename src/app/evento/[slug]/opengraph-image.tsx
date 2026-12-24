@@ -5,7 +5,7 @@ import { MARCA, SIN_LUGAR } from "@/lib/config";
 import { traeEventos } from "@/lib/eventos";
 import { cuando, fechaCorta, pesos } from "@/lib/fechas";
 
-export const alt = "Flyer, fecha y precio del evento";
+export const alt = "Flyer, fecha y lugar del evento";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -61,8 +61,8 @@ export default async function Imagen({ params }: { params: Promise<{ slug: strin
             )}
           </div>
           <div style={{ display: "flex" }}>
-            {ev?.precio ? (
-              <span style={{ background: "#FF5A3C", color: "#0B0B0D", borderRadius: 99, padding: "14px 32px", fontSize: 34 }}>{`Desde $${pesos(ev.precio)}`}</span>
+            {ev?.agotado || ev?.precio ? (
+              <span style={{ background: "#FF5A3C", color: "#0B0B0D", borderRadius: 99, padding: "14px 32px", fontSize: 34 }}>{ev.agotado ? "Agotado" : `Desde $${pesos(ev.precio ?? 0)}`}</span>
             ) : null}
           </div>
         </div>

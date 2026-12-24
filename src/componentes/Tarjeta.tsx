@@ -25,7 +25,7 @@ export function Flyer({ ev, pasado, sizes, alt = "", urgente }: {
           <span>{ev.lugar ?? SIN_LUGAR}</span>
         </span>
       )}
-      {pasado && <span className="sello">Finalizado</span>}
+      {pasado ? <span className="sello">Finalizado</span> : ev.agotado ? <span className="sello">Agotado</span> : null}
     </>
   );
 }

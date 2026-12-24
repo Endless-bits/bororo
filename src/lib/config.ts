@@ -12,4 +12,6 @@ export const INDEXAR = process.env.NEXT_PUBLIC_INDEXAR === "1";
 
 export const FERIA = { desde: "2026-12-25", hasta: "2026-12-30", texto: "25 al 30 de diciembre" };
 export const CATEGORIAS = ["Conciertos", "Fiestas", "Salsa", "Electrónica", "Feria oficial"];
+/** Apagado mientras no podamos confirmar cada precio con la boletería. Se conservan en la base. */
+export const MUESTRA_PRECIOS = false;
 export const SIN_LUGAR = "Lugar por confirmar";

@@ -21,7 +21,7 @@ const e = (
 ): Evento => ({
   slug, nombre, fecha, hora, lugar, direccion: null,
   latitud: lugar ? PUNTOS[lugar]?.[0] : null, longitud: lugar ? PUNTOS[lugar]?.[1] : null, precio, categorias, artistas, descripcion, flyer,
-  boleteria: "https://example.com/boleteria", destacado, rueda, buscan, venden,
+  agotado: slug === "super", boleteria: "https://example.com/boleteria", destacado, rueda, buscan, venden,
 });
 
 export const EJEMPLO: Evento[] = [
