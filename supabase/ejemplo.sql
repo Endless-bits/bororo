@@ -1,11 +1,16 @@
 -- Eventos INVENTADOS del prototipo, marcados como ejemplo.
 -- Se ocultan solos al publicar de verdad. Para borrarlos: delete from public.eventos where es_ejemplo;
-with c as (select id from public.ciudades where slug = 'cali')
-insert into public.lugares (nombre, ciudad_id)
-select n, c.id from c, unnest(array[
-  'Teatro al Aire Libre Los Cristales', 'Arena Cañaveralejo', 'Estadio Pascual Guerrero',
-  'Teatro Municipal', 'Centro de Eventos Valle del Pacífico', 'Teatro Jorge Isaacs'
-]) as n;
+-- Coordenadas de los lugares según OpenStreetMap. Necesita todas las migraciones.
+insert into public.lugares (nombre, latitud, longitud, ciudad_id)
+select v.nombre, v.latitud, v.longitud, (select id from public.ciudades where slug = 'cali')
+from (values
+  ('Teatro al Aire Libre Los Cristales', 3.44476, -76.54652),
+  ('Arena Cañaveralejo', 3.41061, -76.54834),
+  ('Estadio Pascual Guerrero', 3.42991, -76.54112),
+  ('Teatro Municipal', 3.44918, -76.53582),
+  ('Centro de Eventos Valle del Pacífico', 3.52838, -76.49758),
+  ('Teatro Jorge Isaacs', 3.45319, -76.53219)
+) as v(nombre, latitud, longitud);
 
 insert into public.eventos
   (slug, nombre, estado, fecha, hora, ciudad_id, lugar_id, precio, categorias, artistas, descripcion, flyer, boleteria, destacado, rueda, es_ejemplo)

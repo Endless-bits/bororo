@@ -18,7 +18,7 @@ Sin las variables de Supabase el sitio muestra los eventos de ejemplo, pero el f
 
 En Supabase → Table Editor:
 
-1. **lugares**: crea el lugar si no existe.
+1. **lugares**: crea el lugar si no existe. Para que salga el mapa, llena `latitud` y `longitud`: en Google Maps, clic derecho sobre el sitio y clic en los números para copiarlos (el primero es la latitud). Sin ellos queda solo el enlace.
 2. **Storage → flyers**: sube el flyer en JPG o PNG (máximo 5 MB, ideal 4:5 y 1080 px de ancho).
 3. **eventos**: crea la fila. `slug` es el final de la dirección, sin tildes ni espacios (`noche-de-salsa-25-dic`); en `flyer` va el nombre del archivo. Déjalo en `borrador` mientras lo revisas y pásalo a `publicado`.
 
