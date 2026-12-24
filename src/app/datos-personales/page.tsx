@@ -24,6 +24,7 @@ export default function DatosPersonales() {
       <h2>Tus derechos</h2>
       <p>Puedes conocer, corregir o borrar tus datos, pedir prueba de tu autorización y retirarla cuando quieras. Escríbenos a <a href={`mailto:${CORREO}`}>{CORREO}</a>. Si crees que no cumplimos, puedes quejarte ante la Superintendencia de Industria y Comercio.</p>
       <h2>Medición</h2>
+      <p>Contamos las visitas con Vercel Web Analytics, sin cookies y de forma anónima: la página, el sitio desde donde llegas, la ubicación aproximada (país y ciudad) y el tipo de dispositivo y navegador. No enviamos lo que escribes en el buscador.</p>
       <p>Contamos cuántas veces se toca “Ver boletería oficial” y “Compartir” en cada evento, sin saber quién lo hizo. Para evitar abusos guardamos temporalmente una huella cifrada del origen del envío, no tu dirección IP.</p>
     </Texto>
   );
