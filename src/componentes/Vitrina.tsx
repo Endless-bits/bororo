@@ -8,6 +8,7 @@ import { aterriza, despega, mide, pocoMovimiento, SAL, type Vuelo } from "@/lib/
 import type { Evento } from "@/lib/tipos";
 import { useAcerca } from "@/lib/useAcerca";
 import { Abajo, Atras, Chulo, Equis, Lupa } from "./Iconos";
+import { Logo } from "./Logo";
 import { Pie } from "./Pie";
 import { Flyer, Tarjeta } from "./Tarjeta";
 import { VistaEvento } from "./VistaEvento";
@@ -325,7 +326,7 @@ export function Vitrina({ eventos, hoy: hoyServidor, fijo }: { eventos: Evento[]
         <div className="scr">
           <header className="top">
             <div className="wrap">
-              <span className="brand">{MARCA}</span>
+              <Logo alInicio={() => { filtra(VACIO); setCiudad(false); scrollTo({ top: 0, behavior: pocoMovimiento() ? "auto" : "smooth" }); }} />
               <label className="search">
                 <Lupa />
                 <input

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Texto } from "@/componentes/Texto";
-import { CORREO, MARCA } from "@/lib/config";
+import { CORREO, INSTAGRAM, MARCA } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Términos de uso", alternates: { canonical: "/terminos" } };
 
@@ -16,7 +16,9 @@ export default function Terminos() {
       <h2>Avisos de “Busco” y “Tengo boleta”</h2>
       <p>Dejar tu número no aparta ni te obliga a comprar o vender nada. Escribe un número que sea tuyo.</p>
       <h2>Flyers y marcas</h2>
-      <p>Los flyers y nombres pertenecen a sus dueños y se usan para informar sobre el evento. Si eres el organizador y quieres corregir o retirar algo, escríbenos a {CORREO} y lo hacemos el mismo día.</p>
+      <p>Los flyers y nombres pertenecen a sus dueños y se usan para informar sobre el evento. Si eres el organizador y quieres corregir o retirar algo, escríbenos a <a href={`mailto:${CORREO}`}>{CORREO}</a> y lo hacemos el mismo día.</p>
+      <h2>Contacto</h2>
+      <p>Correo: <a href={`mailto:${CORREO}`}>{CORREO}</a>. Instagram: <a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a>.</p>
     </Texto>
   );
 }

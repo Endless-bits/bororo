@@ -10,6 +10,7 @@ import type { Evento, Modo } from "@/lib/tipos";
 import { Compartir, Pin } from "./Iconos";
 import { Flyer, Tarjeta, type Abrir } from "./Tarjeta";
 import { Hoja } from "./Hoja";
+import { Logo } from "./Logo";
 import { Mapa } from "./Mapa";
 
 /** Contenido de un evento. Lo usan la capa sobre la home y la página completa. */
@@ -82,6 +83,7 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
         <div className="bar" data-fade>
           <div className="wrap">
             {volver}
+            <Logo alInicio={onVerMas} />
             <button type="button" className="round tap" aria-label="Compartir evento" onClick={comparte}><Compartir /></button>
           </div>
         </div>

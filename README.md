@@ -1,7 +1,5 @@
 # Bororó
 
-Nombre provisional.
-
 Sitio web con los eventos de Cali y el aviso "Busco / Tengo boleta". Next.js, Supabase y CSS propio; las animaciones usan la API nativa del navegador (Web Animations).
 
 ## Correrlo en tu computador
@@ -30,7 +28,7 @@ Tabla **interesados**. Contiene números de WhatsApp: solo se ve desde el panel 
 
 ## Antes de publicarlo de verdad
 
-- Llena marca, correo, responsable y dominio (`NEXT_PUBLIC_…`).
+- Llena `NEXT_PUBLIC_RESPONSABLE`: el nombre sale en el aviso de datos. Marca, correo, dominio e Instagram ya están en `src/lib/config.ts`.
 - Pon `NEXT_PUBLIC_INDEXAR=1`: permite que Google lo indexe y oculta los eventos inventados (`es_ejemplo`).
 
 ## Dónde está cada cosa

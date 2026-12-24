@@ -30,9 +30,10 @@ async function flyerIncrustado(flyer: string | null) {
 export default async function Imagen({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ev = (await traeEventos()).eventos.find((e) => e.slug === slug);
-  const [titulo, texto, flyer] = await Promise.all([
+  const [titulo, texto, logo, flyer] = await Promise.all([
     readFile(join(process.cwd(), "assets/titulo.ttf")),
     readFile(join(process.cwd(), "assets/texto.ttf")),
+    readFile(join(process.cwd(), "public/logo.svg")),
     flyerIncrustado(ev?.flyer ?? null),
   ]);
   const nombre = ev?.nombre ?? MARCA;
@@ -49,7 +50,7 @@ export default async function Imagen({ params }: { params: Promise<{ slug: strin
           </div>
         )}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "12px 0" }}>
-          <span style={{ fontFamily: "Titulo", fontSize: 32 }}>{MARCA}</span>
+          <img src={`data:image/svg+xml;base64,${logo.toString("base64")}`} alt="" width={290} height={70} />
           <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
             <span style={{ fontFamily: "Titulo", fontSize: nombre.length > 32 ? 58 : 74, lineHeight: 0.95, letterSpacing: "-0.025em" }}>{nombre}</span>
             {ev && (
