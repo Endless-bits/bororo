@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hayBase, llama } from "@/lib/base";
+import { puedeGuardar, llama } from "@/lib/base";
 
 const Clic = z.object({
   evento: z.string().regex(/^[a-z0-9-]{1,120}$/),
@@ -9,7 +9,7 @@ const Clic = z.object({
 export async function POST(req: Request) {
   const leido = Clic.safeParse(await req.json().catch(() => null));
   if (!leido.success) return new Response(null, { status: 400 });
-  if (hayBase) {
+  if (puedeGuardar) {
     await llama("contar_clic", { p_evento: leido.data.evento, p_accion: leido.data.accion }).catch((e) =>
       console.error(e instanceof Error ? e.message : e),
     );

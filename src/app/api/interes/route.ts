@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { z } from "zod";
-import { hayBase, llama } from "@/lib/base";
+import { puedeGuardar, llama } from "@/lib/base";
 import { avisaEquipo } from "@/lib/correo";
 
 const Interes = z.object({
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const d = leido.data;
   // Un robot llenó el campo invisible: se le dice que sí y no se guarda nada.
   if (d.web) return responde(200);
-  if (!hayBase) return responde(503, "sin base");
+  if (!puedeGuardar) return responde(503, "solo lectura");
 
   // Se guarda una huella, nunca la IP.
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
