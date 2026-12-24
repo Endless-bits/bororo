@@ -25,7 +25,7 @@ export function Flyer({ ev, pasado, sizes, alt = "", urgente }: {
           <span>{ev.lugar ?? SIN_LUGAR}</span>
         </span>
       )}
-      {pasado ? <span className="sello">Finalizado</span> : ev.agotado ? <span className="sello">Agotado</span> : null}
+      {pasado && <span className="sello">Finalizado</span>}
     </>
   );
 }
@@ -49,7 +49,7 @@ export function Tarjeta({ ev, hoy, onAbrir, sizes = "(min-width: 760px) 270px, 5
         <span className="nm">{ev.nombre}</span>
         <span>{cuando(ev.fecha, ev.hora)}</span>
         <span>{ev.lugar ?? SIN_LUGAR}</span>
-        {ev.precio && !pasado ? <span className="pr">Desde <b>${pesos(ev.precio)}</b></span> : null}
+        {pasado ? null : ev.agotado ? <span className="pr"><b>Agotado</b></span> : ev.precio ? <span className="pr">Desde <b>${pesos(ev.precio)}</b></span> : null}
       </span>
     </Link>
   );

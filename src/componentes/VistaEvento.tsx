@@ -7,7 +7,8 @@ import { cuando, pesos } from "@/lib/fechas";
 import { registraClic } from "@/lib/clics";
 import { tienePunto } from "@/lib/mapas";
 import type { Evento, Modo } from "@/lib/tipos";
-import { Compartir, Pin } from "./Iconos";
+import { Contador } from "./Contador";
+import { Compartir, Pin, Sale } from "./Iconos";
 import { Flyer, Tarjeta, type Abrir } from "./Tarjeta";
 import { Hoja } from "./Hoja";
 import { Logo } from "./Logo";
@@ -115,17 +116,12 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
                   <button type="button" className="act a tap" data-act="busco" onClick={() => setHoja({ modo: "busco", abierta: true })}>Busco boleta</button>
                   <button type="button" className="act b tap" data-act="tengo" onClick={() => setHoja({ modo: "tengo", abierta: true })}>Tengo boleta</button>
                 </div>
-                {buscan + venden > 0 && (
-                  <p style={{ fontSize: 15 }}>
-                    <b>{buscan}</b> {buscan === 1 ? "persona busca boleta" : "personas buscan boleta"} · <b>{venden}</b>{" "}
-                    {venden === 1 ? "tiene para vender" : "tienen para vender"}
-                  </p>
-                )}
+                <Contador buscan={buscan} venden={venden} />
                 {(ev.precio || ev.agotado || ev.boleteria) && (
                   <div className="oficial">
-                    {ev.agotado ? <b>Boletas agotadas</b> : ev.precio ? <span>Desde <b style={{ fontSize: 20 }}>${pesos(ev.precio)}</b></span> : null}
+                    {ev.agotado ? <span className="agot"><strong>Agotado</strong></span> : ev.precio ? <span className="desde">Desde <b>${pesos(ev.precio)}</b></span> : null}
                     {ev.boleteria && (
-                      <a className="lk" href={ev.boleteria} target="_blank" rel="noopener" onClick={() => registraClic(ev.slug, "boleteria")}>Ver boletería oficial</a>
+                      <a className="lk" href={ev.boleteria} target="_blank" rel="noopener" onClick={() => registraClic(ev.slug, "boleteria")}>Ver boletería oficial<Sale /></a>
                     )}
                   </div>
                 )}
