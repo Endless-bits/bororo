@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CORREO } from "@/lib/config";
 import { cuando, hoyEnCali, pesos } from "@/lib/fechas";
-import { boletas, PRECIO_MINIMO, type MiSolicitud } from "@/lib/solicitudes";
+import { boletas, PRECIO_MINIMO, tipoValido, type MiSolicitud } from "@/lib/solicitudes";
 import { Dormida } from "./Contador";
 import { Atras, Mas, Menos } from "./Iconos";
 import { Logo } from "./Logo";
@@ -20,7 +20,7 @@ const pide = (datos: Record<string, unknown>) =>
 
 type Estado = { que: "cargando" } | { que: "nada" } | { que: "error" } | { que: "ver" | "quitada"; s: MiSolicitud };
 
-/** Página del enlace privado: cambiar el precio o la cantidad, o quitar la solicitud. */
+/** Página del enlace privado: cambiar el precio, la cantidad o el tipo, o quitar la solicitud. */
 export function VistaMiSolicitud() {
   const clave = useSyncExternalStore(escucha, () => location.hash.slice(1), () => null);
   return clave === null ? <Marco><p className="espera">Cargando…</p></Marco> : <Contenido key={clave} clave={clave} />;
@@ -46,6 +46,7 @@ function Contenido({ clave }: { clave: string }) {
   const [edita, setEdita] = useState(false);
   const [cantidad, setCantidad] = useState(1);
   const [precio, setPrecio] = useState("");
+  const [tipo, setTipo] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [falla, setFalla] = useState("");
 
@@ -81,7 +82,7 @@ function Contenido({ clave }: { clave: string }) {
         <div className="quitada" role="status">
           <Dormida color="var(--tx)" />
           <h1>Quitamos tu solicitud.</h1>
-          <p>Ya no aparece en el evento y borramos tu número de la lista.</p>
+          <p>Ya no aparece en el evento. Guardamos tus datos sin publicarlos hasta 6 meses después; si quieres que los borremos antes, escríbenos a {CORREO}.</p>
           <Link href={`/evento/${s.evento}`} className="act a tap">Volver al evento</Link>
           <Link href="/" className="act c tap">Ver más eventos</Link>
         </div>
@@ -108,10 +109,11 @@ function Contenido({ clave }: { clave: string }) {
     scrollTo({ top: 0 });
   });
   function guarda() {
-    const p = Number(precio);
+    const p = Number(precio), t = tipo.trim() || null;
+    if (!tipoValido(tipo)) return document.getElementById(id + "t")?.focus();
     if (p < PRECIO_MINIMO) return setFalla("Escribe el precio completo, como 120.000.");
-    manda({ accion: "cambiar", cantidad, precio: p }, () => {
-      setEstado({ que: "ver", s: { ...s, cantidad, precio: p } });
+    manda({ accion: "cambiar", cantidad, precio: p, tipo: t }, () => {
+      setEstado({ que: "ver", s: { ...s, cantidad, precio: p, tipo: t } });
       setEdita(false);
     });
   }
@@ -134,6 +136,13 @@ function Contenido({ clave }: { clave: string }) {
             </div>
           </div>
           <div className="fld">
+            <label htmlFor={id + "t"}>Tipo <span className="opt">(opcional)</span></label>
+            <div className={"inp" + (tipoValido(tipo) ? "" : " mal")}>
+              <input id={id + "t"} type="text" maxLength={40} placeholder="General, VIP…" value={tipo} aria-invalid={!tipoValido(tipo)} onChange={(e) => setTipo(e.target.value)} />
+            </div>
+            {!tipoValido(tipo) && <span className="err" role="alert">En el tipo no van teléfonos ni enlaces.</span>}
+          </div>
+          <div className="fld">
             <label htmlFor={id}>{vende ? "¿En cuánto la vendes?" : "¿Hasta cuánto pagarías?"}</label>
             <div className={"inp" + (falla ? " mal" : "")}>
               <span style={{ color: "#A9A9B2" }}>$</span>
@@ -154,7 +163,7 @@ function Contenido({ clave }: { clave: string }) {
           </div>
           <div className="botones sube">
             <button type="button" className="act a tap" aria-busy={ocupado} onClick={() => quita("logrado")}>{vende ? "Ya la vendí" : "Ya la conseguí"}</button>
-            <button type="button" className="act c tap" onClick={() => { setCantidad(s.cantidad); setPrecio(String(s.precio ?? "")); setFalla(""); setEdita(true); }}>Cambiar precio o cantidad</button>
+            <button type="button" className="act c tap" onClick={() => { setCantidad(s.cantidad); setPrecio(String(s.precio ?? "")); setTipo(s.tipo ?? ""); setFalla(""); setEdita(true); }}>Cambiar solicitud</button>
             <button type="button" className="lk" onClick={() => quita("desiste")}>{vende ? "Ya no la quiero vender" : "Ya no la busco"}</button>
             {falla && <span className="err" role="alert">{falla}</span>}
           </div>
