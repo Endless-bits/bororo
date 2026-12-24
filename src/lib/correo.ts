@@ -30,9 +30,11 @@ export async function avisaEquipo(d: Aviso): Promise<void> {
       ...(tipo ? ([["Tipo de boleta", tipo]] as [string, string][]) : []),
       ...(d.precio ? ([["Precio", `$${pesos(d.precio)}`]] as [string, string][]) : []),
     ];
+    const copias = (process.env.COPIA_AVISOS ?? "").split(",").map((c) => c.trim()).filter(Boolean);
     const cuerpo = JSON.stringify({
       from: `${MARCA} <${process.env.CORREO_AVISOS || "avisos@bororo.co"}>`,
       to: [CORREO],
+      ...(copias.length ? { cc: copias } : {}),
       subject: `${accion} ${boletas}: ${nombre}`,
       text: datos.map(([k, v, url]) => `${k}: ${v}${url ? ` (${url})` : ""}`).join("\n"),
       html: `<table style="font:16px/1.5 sans-serif;border-collapse:collapse">${datos.map(([k, v, url]) =>
