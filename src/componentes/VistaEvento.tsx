@@ -13,7 +13,7 @@ import { ordena, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
 import { Contador } from "./Contador";
 import { Compartir, Pin, Sale } from "./Iconos";
-import { Flyer, Tarjeta, type Abrir } from "./Tarjeta";
+import { ANCHO_FLYER, Flyer, Tarjeta, type Abrir } from "./Tarjeta";
 import { Hoja } from "./Hoja";
 import { HojaInteres } from "./HojaInteres";
 import { Logo } from "./Logo";
@@ -158,6 +158,20 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
     <a className="lk" style={{ gap: 8, justifySelf: "start" }} href={mapa} target="_blank" rel="noopener"><Pin />Ver en el mapa</a>
   );
 
+  /* Sin solicitudes la columna derecha queda corta: ahí van también los artistas y la descripción */
+  const conLista = !pasado && buscan + venden > 0;
+  const detalles = (
+    <div className="more" data-rise>
+      {ev.artistas.length > 0 && (
+        <div><h2>Artistas</h2><ul className="arts">{ev.artistas.map((a) => <li key={a}>{a}</li>)}</ul></div>
+      )}
+      {ev.descripcion && (
+        <div><h2>De qué va</h2><p style={{ color: "#C9C9D0", maxWidth: "52ch" }}>{ev.descripcion}</p></div>
+      )}
+      {ilustracion && <p className="nota">La imagen es una ilustración de {MARCA}, no el flyer oficial del evento.</p>}
+    </div>
+  );
+
   return (
     <>
       <div className="bg" data-bg />
@@ -170,55 +184,57 @@ export function VistaEvento({ ev, eventos, hoy, volver, onAbrir, fondoFlyer, onV
           </div>
         </div>
         <main className="wrap ev">
-          <span
-            className={"fly evfly" + (pasado ? " fin" : "")}
-            data-evfly
-            style={fondoFlyer ? ({ background: `center/cover url("${fondoFlyer}")` } as CSSProperties) : undefined}
-          >
-            <Flyer ev={ev} pasado={pasado} sizes="(min-width: 760px) 440px, 100vw" alt={`${ilustracion ? "Ilustración" : "Flyer"} de ${ev.nombre}`} urgente />
-          </span>
-          <h1 data-rise>{ev.nombre}</h1>
-          <div className="facts" data-rise>
-            <span style={{ fontWeight: 600 }}>{cuando(ev.fecha, ev.hora)}</span>
-            <span style={{ color: "#A9A9B2" }}>{ev.lugar ?? SIN_LUGAR}</span>
-            {mapa && !pasado && tienePunto(ev) ? (
-              <Mapa key={ev.slug} latitud={ev.latitud} longitud={ev.longitud} href={mapa}>{enlaceMapa}</Mapa>
-            ) : enlaceMapa}
-          </div>
-          <div className="buy" data-rise>
-            {pasado ? (
-              <div className="oficial" style={{ padding: "18px 20px", display: "grid", gap: 4 }}>
-                <b style={{ fontSize: 18 }}>Este evento ya pasó</b>
-                <span style={{ color: "#A9A9B2" }}>Mira abajo lo que viene en Cali.</span>
-              </div>
-            ) : (
-              <>
-                <div className="acts">
-                  <button type="button" className="act a tap" data-act="busco" onClick={() => setHoja({ modo: "busco", abierta: true })}>Busco boleta</button>
-                  <button type="button" className="act b tap" data-act="tengo" onClick={() => setHoja({ modo: "tengo", abierta: true })}>Tengo boleta</button>
+          {/* En escritorio son dos columnas; en celular y tableta los bloques se acomodan por áreas (estilos.css) */}
+          <div className="der">
+            <h1 data-rise>{ev.nombre}</h1>
+            <div className="facts" data-rise>
+              <span style={{ fontWeight: 600 }}>{cuando(ev.fecha, ev.hora)}</span>
+              <span style={{ color: "#A9A9B2" }}>{ev.lugar ?? SIN_LUGAR}</span>
+            </div>
+            <div className="buy" data-rise>
+              {pasado ? (
+                <div className="oficial" style={{ padding: "18px 20px", display: "grid", gap: 4 }}>
+                  <b style={{ fontSize: 18 }}>Este evento ya pasó</b>
+                  <span style={{ color: "#A9A9B2" }}>Mira abajo lo que viene en Cali.</span>
                 </div>
-                <Contador buscan={Math.max(buscan, ordena(todas, "busco").length)} venden={Math.max(venden, ordena(todas, "tengo").length)} ver={ver} hay={hay} onElegir={setElegido} />
-                {hay[ver] && <Resumen ev={ev} todas={todas} ver={ver} ahora={ahora} interes={interes} onAbrir={abreLista} />}
-                {(ev.precio || ev.agotado || ev.boleteria) && (
-                  <div className="oficial">
-                    {ev.agotado ? <span className="agot"><strong>Agotado</strong></span> : ev.precio ? <span className="desde">Desde <b>${pesos(ev.precio)}</b></span> : null}
-                    {ev.boleteria && (
-                      <a className="lk" href={ev.boleteria} target="_blank" rel="noopener" onClick={() => registraClic(ev.slug, "boleteria")}>Ver boletería oficial<Sale /></a>
-                    )}
+              ) : (
+                <>
+                  <div className="acts">
+                    <button type="button" className="act a tap" data-act="busco" onClick={() => setHoja({ modo: "busco", abierta: true })}>Busco boleta</button>
+                    <button type="button" className="act b tap" data-act="tengo" onClick={() => setHoja({ modo: "tengo", abierta: true })}>Tengo boleta</button>
                   </div>
-                )}
-                <p className="nota">{MARCA} no vende boletas ni maneja pagos. Si una te interesa, le preguntamos a la otra persona y solo compartimos los números si los dos aceptan.</p>
-              </>
-            )}
+                  <Contador buscan={Math.max(buscan, ordena(todas, "busco").length)} venden={Math.max(venden, ordena(todas, "tengo").length)} ver={ver} hay={hay} onElegir={setElegido} />
+                  {hay[ver] && <Resumen ev={ev} todas={todas} ver={ver} ahora={ahora} interes={interes} onAbrir={abreLista} />}
+                  {(ev.precio || ev.agotado || ev.boleteria) && (
+                    <div className="oficial">
+                      {ev.agotado ? <span className="agot"><strong>Agotado</strong></span> : ev.precio ? <span className="desde">Desde <b>${pesos(ev.precio)}</b></span> : null}
+                      {ev.boleteria && (
+                        <a className="lk" href={ev.boleteria} target="_blank" rel="noopener" onClick={() => registraClic(ev.slug, "boleteria")}>Ver boletería oficial<Sale /></a>
+                      )}
+                    </div>
+                  )}
+                  <p className="nota">{MARCA} no vende boletas ni maneja pagos. Si una te interesa, le preguntamos a la otra persona y solo compartimos los números si los dos aceptan.</p>
+                </>
+              )}
+            </div>
+            {!conLista && detalles}
           </div>
-          <div className="more" data-rise>
-            {ev.artistas.length > 0 && (
-              <div><h2>Artistas</h2><ul className="arts">{ev.artistas.map((a) => <li key={a}>{a}</li>)}</ul></div>
+          <div className="izq">
+            <span
+              className={"fly evfly" + (pasado ? " fin" : "")}
+              data-evfly
+              style={fondoFlyer ? ({ background: `center/cover url("${fondoFlyer}")` } as CSSProperties) : undefined}
+            >
+              <Flyer ev={ev} pasado={pasado} sizes={ANCHO_FLYER} alt={`${ilustracion ? "Ilustración" : "Flyer"} de ${ev.nombre}`} urgente />
+            </span>
+            {mapa && (
+              <div className="donde" data-rise>
+                {!pasado && tienePunto(ev) ? (
+                  <Mapa key={ev.slug} latitud={ev.latitud} longitud={ev.longitud} href={mapa}>{enlaceMapa}</Mapa>
+                ) : enlaceMapa}
+              </div>
             )}
-            {ev.descripcion && (
-              <div><h2>De qué va</h2><p style={{ color: "#C9C9D0", maxWidth: "52ch" }}>{ev.descripcion}</p></div>
-            )}
-            {ilustracion && <p className="nota">La imagen es una ilustración de {MARCA}, no el flyer oficial del evento.</p>}
+            {conLista && detalles}
           </div>
         </main>
         {relacionados.length > 0 && (

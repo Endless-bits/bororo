@@ -8,6 +8,9 @@ import type { Evento } from "@/lib/tipos";
 export type Abrir = (slug: string, e: MouseEvent<HTMLAnchorElement>) => void;
 
 /** El flyer, o la versión tipográfica cuando el evento no tiene. */
+/** El flyer grande del evento. La lista de solicitudes usa el mismo para que vuele sin volver a cargar. */
+export const ANCHO_FLYER = "(min-width: 1024px) 576px, (min-width: 760px) 440px, 100vw";
+
 export function Flyer({ ev, pasado, sizes, alt = "", urgente }: {
   ev: Evento; pasado?: boolean; sizes: string; alt?: string; urgente?: boolean;
 }) {

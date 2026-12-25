@@ -122,10 +122,12 @@ body{margin:0}
 .bar .brand{margin:0}.bar .brand img{height:28px}
 .bar .round,.bar .vol{background:var(--s2)}
 .vol{display:flex!important;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px!important;border-radius:99px;font-weight:600!important}
-.ev{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"fly" "tit" "facts" "buy" "more"}
+.ev{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"fly" "tit" "facts" "donde" "buy" "more"}
+.der,.izq{display:contents}
 .evfly{grid-area:fly;position:relative;border-radius:26px}
 .ev h1{grid-area:tit;padding-top:22px;font:900 40px/.92 var(--tit);font-stretch:84%;letter-spacing:-.025em;text-wrap:balance}
 .facts{grid-area:facts;padding-top:12px;display:grid;gap:4px}
+.donde{grid-area:donde;padding-top:4px;display:grid;gap:4px}
 .mapa{position:relative;isolation:isolate;height:160px;margin-top:10px;border-radius:22px;overflow:hidden;background:var(--s1)}
 .mapa img{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none}
 /* La punta del alfiler, no su centro, marca el lugar */
@@ -315,10 +317,11 @@ dialog.app::backdrop{background:none}
   .grid .list{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}
   .vacio strong{font-size:76px}.vacio{padding-top:72px}
   /* tableta: flyer a la izquierda y lo demás a la derecha; con tres columnas no cabe */
-  .ev{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;column-gap:32px;grid-template-areas:"tit tit" "fly facts" "fly buy" "fly more"}
+  .ev{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto 1fr;column-gap:32px;grid-template-areas:"tit tit" "fly facts" "fly donde" "fly buy" "fly more"}
   .evfly{align-self:start}
   .ev h1{font-size:76px;text-align:center;padding:10px 0 30px;line-height:.88}
   .facts{padding-top:4px;font-size:18px}
+  .donde{font-size:18px}
   .mapa{height:240px}
   .buy{align-content:start;gap:20px}
   .act{height:68px;font-size:19px!important}
@@ -337,11 +340,20 @@ dialog.app::backdrop{background:none}
   .asa{display:none}
 }
 @container (min-width:1024px){
-  .ev{grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:48px;grid-template-areas:"tit tit tit" "facts fly buy" "more fly buy"}
-  .buy{padding-top:0}
-  .acts{grid-template-columns:1fr}
-  /* la columna se angosta cerca de 1024 px: la palabra se encoge para no cortarse */
-  .agot strong{font-size:min(58px,12cqw - 82px)}
+  /* dos columnas: flyer, mapa y detalles; nombre y boletas. El flyer se encoge para verse entero en pantallas bajas */
+  .ev{padding-top:20px;grid-template-columns:clamp(400px,(100dvh - 104px)*.8,min(576px,48cqw)) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"izq der";column-gap:56px}
+  .izq,.der{display:flex;flex-direction:column;min-width:0}
+  .izq{grid-area:izq}.der{grid-area:der}
+  .evfly{align-self:stretch;border-radius:32px}
+  .ev h1{padding:6px 0 0;font-size:54px;line-height:.92;text-align:left}
+  .facts{padding-top:18px;gap:2px;font-size:19px}
+  .donde{padding-top:14px}
+  .buy{flex:1 0 auto;display:flex;flex-direction:column;gap:16px;padding-top:28px}
+  /* los dos botones acompañan mientras se baja */
+  .ev .acts{position:sticky;top:64px;z-index:2;margin:-12px 0;padding:12px 0;background:var(--bg)}
+  .der:has(.more) .buy{flex-grow:0}
+  .more{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;padding-top:32px}
+  .more>.nota,.more>div:only-of-type{grid-column:1/-1}
 }
 
 /* primera carga: la misma entrada escalonada, sin esperar a JavaScript */

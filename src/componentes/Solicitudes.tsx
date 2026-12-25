@@ -7,7 +7,7 @@ import { abreLista, cierraLista, pocoMovimiento, type VueloLista } from "@/lib/m
 import { boletas, haceCuanto, ordena, RANGOS, rangoDe, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
 import { Atras, Chulo } from "./Iconos";
-import { Flyer } from "./Tarjeta";
+import { ANCHO_FLYER, Flyer } from "./Tarjeta";
 
 export const EN_RESUMEN = 4;
 const TANDA = 20;
@@ -134,7 +134,7 @@ export function TodasSolicitudes({ ev, todas, cargando, ver, ahora, interes, vue
             <div className="wrap">
               <div className="quien">
                 <button type="button" className="round tap" data-back data-fade aria-label="Volver al evento" onClick={cierra}><Atras /></button>
-                <span className="fly mini" data-evfly><Flyer ev={ev} sizes="440px" urgente /></span>
+                <span className="fly mini" data-evfly><Flyer ev={ev} sizes={ANCHO_FLYER} urgente /></span>
                 <span className="nom" data-fade><b>{ev.nombre}</b><small>{cuando(ev.fecha, ev.hora)}</small></span>
               </div>
               <div className="dos" role="group" aria-label="Qué solicitudes ver" data-ver={ver} data-rise>
