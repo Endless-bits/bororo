@@ -1,45 +1,41 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { createPortal } from "react-dom";
 import { MARCA, SIN_LUGAR } from "@/lib/config";
 import { cuando, fechaCorta, pesos } from "@/lib/fechas";
-import { pocoMovimiento } from "@/lib/movimiento";
 import { boletas, PRECIO_MINIMO, tipoValido, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
-import { Equis, Mas, Menos } from "./Iconos";
+import { Mas, Menos } from "./Iconos";
 import { Precio } from "./Solicitudes";
+import { CampoWhatsApp, CELULAR, cierraVentana, Encabezado, telBonito, Trampa, Ventana } from "./Ventana";
 
-const CELULAR = /^3\d{9}$/;
 const CHISPAS = [[-168, -74, 24], [-96, -98, -40], [-20, -92, 70], [64, -100, 12], [150, -82, -30], [176, 10, 60], [130, 82, -15], [-60, 78, 35], [-172, 40, -60]];
 
 type Props = {
   ev: Evento;
   modo: Modo;
   abierta: boolean;
+  /** El número también sirve para "Me interesa": se escribe una sola vez */
+  tel: string;
+  setTel: (v: string) => void;
   onCerrar: () => void;
   onVerMas: () => void;
   onEnviado: (s: Solicitud) => void;
 };
 
-/** Hoja desde abajo en celular, ventana en escritorio. */
+/** Formulario para publicar una solicitud. */
 export function Hoja(p: Props) {
   // Lo escrito se conserva al cerrar y volver a abrir, como en el prototipo.
-  const [tel, setTel] = useState("");
   const [cantidad, setCantidad] = useState(1);
   const [tipo, setTipo] = useState("");
   const [precio, setPrecio] = useState("");
   const [acepta, setAcepta] = useState(false);
   if (!p.abierta) return null;
-  return createPortal(
-    <Contenido {...p} {...{ tel, setTel, cantidad, setCantidad, tipo, setTipo, precio, setPrecio, acepta, setAcepta }} />,
-    document.body,
-  );
+  return <Contenido {...p} {...{ cantidad, setCantidad, tipo, setTipo, precio, setPrecio, acepta, setAcepta }} />;
 }
 
 type Campos = {
-  tel: string; setTel: (v: string) => void;
   cantidad: number; setCantidad: (v: number) => void;
   tipo: string; setTipo: (v: string) => void;
   precio: string; setPrecio: (v: string) => void;
@@ -49,7 +45,6 @@ type Campos = {
 function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Campos) {
   const id = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
-  const cerrando = useRef(false);
   const trampa = useRef<HTMLInputElement>(null);
   const [intento, setIntento] = useState(false);
   const [clave, setClave] = useState("");
@@ -65,35 +60,9 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
   const precioMal = intento && precio < PRECIO_MINIMO;
   const tipoMal = !tipoValido(c.tipo);
   const enlace = clave && `${location.origin}/mi-solicitud#${clave}`;
-  const telBonito = [c.tel.slice(0, 3), c.tel.slice(3, 6), c.tel.slice(6)].filter(Boolean).join(" ");
   const clase = "act tap " + (busco ? "a" : "b");
 
-  useLayoutEffect(() => {
-    const d = dialogo.current;
-    if (d && !d.open) d.showModal();
-    return () => d?.close();
-  }, []);
-  useLayoutEffect(() => {
-    dialogo.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
-  }, [listo]);
-
-  function cierra(luego: () => void) {
-    const d = dialogo.current;
-    const panel = d?.querySelector<HTMLElement>(".panel");
-    if (!d || !panel || cerrando.current) return;
-    cerrando.current = true;
-    const quieto = pocoMovimiento();
-    const abajo = d.offsetWidth < 760;
-    d.querySelector(".scrim")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
-    panel.animate(
-      quieto
-        ? [{ opacity: 1 }, { opacity: 0 }]
-        : abajo
-          ? [{ transform: "none" }, { transform: "translateY(100%)" }]
-          : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }],
-      { duration: quieto ? 150 : 220, easing: "ease-in", fill: "forwards" },
-    ).onfinish = luego;
-  }
+  const cierra = (luego: () => void) => cierraVentana(dialogo.current, luego);
 
   async function envia() {
     if (estado === "enviando") return;
@@ -117,48 +86,19 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
       const { clave: nueva } = (await r.json()) as { clave?: string };
       setClave(nueva ?? "");
       setEstado("listo");
-      onEnviado({ modo, cantidad: c.cantidad, precio, tipo: c.tipo.trim() || null, desde: new Date().toISOString() });
+      onEnviado({ propia: true, modo, cantidad: c.cantidad, precio, tipo: c.tipo.trim() || null, desde: new Date().toISOString() });
     } catch {
       setEstado("error");
     }
   }
 
   return (
-    <dialog
-      ref={dialogo}
-      className="app"
-      aria-label={titulo}
-      onCancel={(e) => {
-        e.preventDefault();
-        cierra(onCerrar);
-      }}
-    >
-      <div className="sheet">
-        <button type="button" className="scrim" tabIndex={-1} aria-label="Cerrar" onClick={() => cierra(onCerrar)} />
-        <div className="panel">
-          <div className="asa" />
-          {!listo ? (
+    <Ventana dialogo={dialogo} titulo={titulo} paso={listo} onCerrar={onCerrar}>
+      {!listo ? (
             <form noValidate onSubmit={(e) => { e.preventDefault(); envia(); }}>
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingBottom: 14 }}>
-                <div style={{ display: "grid", gap: 6, paddingTop: 8 }}>
-                  <h2 className="h2" style={{ fontSize: 30 }}>{titulo}</h2>
-                  <p style={{ fontSize: 15, color: "#A9A9B2" }}>{ev.nombre}<br />{cuando(ev.fecha, ev.hora)}</p>
-                </div>
-                <button type="button" className="round tap" style={{ background: "#1E1E22" }} aria-label="Cerrar" onClick={() => cierra(onCerrar)}><Equis /></button>
-              </div>
+              <Encabezado titulo={titulo} onCerrar={() => cierra(onCerrar)}>{ev.nombre}<br />{cuando(ev.fecha, ev.hora)}</Encabezado>
               <div style={{ display: "grid", gap: 16 }}>
-                <div className="fld">
-                  <label htmlFor={id + "t"}>WhatsApp</label>
-                  <div className={"inp" + (telMal ? " mal" : "")}>
-                    <span style={{ color: "#A9A9B2" }}>+57</span>
-                    <input
-                      id={id + "t"} data-first type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="300 123 4567"
-                      value={telBonito} aria-invalid={telMal} aria-describedby={telMal ? id + "te" : undefined}
-                      onChange={(e) => c.setTel(e.target.value.replace(/\D/g, "").replace(/^57(?=3\d{9})/, "").slice(0, 10))}
-                    />
-                  </div>
-                  {telMal && <span className="err" role="alert" id={id + "te"}>Escribe un celular de 10 dígitos.</span>}
-                </div>
+                <CampoWhatsApp id={id + "t"} etiqueta="WhatsApp" tel={c.tel} mal={telMal} onCambio={c.setTel} />
                 <div style={{ display: "grid", gridTemplateColumns: "148px minmax(0, 1fr)", gap: 12 }}>
                   <div className="fld">
                     <span className="lb">Cantidad</span>
@@ -194,8 +134,7 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
                     {precio >= PRECIO_MINIMO ? <Precio precio={precio} /> : <span className="pre sin">Tu precio</span>}
                   </div>
                 </div>
-                {/* Trampa para robots: una persona nunca la ve */}
-                <input ref={trampa} name="web" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1 }} />
+                <Trampa refe={trampa} />
                 <div>
                   <label className="ok">
                     <input type="checkbox" aria-invalid={aceptaMal} checked={c.acepta} onChange={(e) => c.setAcepta(e.target.checked)} />
@@ -221,7 +160,7 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
               <h2 className="h2" style={{ fontSize: 32, lineHeight: 1, textWrap: "balance" }}>
                 Listo. Tu solicitud ya se ve.
               </h2>
-              <p style={{ color: "#A9A9B2" }}>Te escribimos al +57 {telBonito} cuando se active la reventa.</p>
+              <p style={{ color: "#A9A9B2" }}>Te escribimos al +57 {telBonito(c.tel).replaceAll(" ", "\u00a0")} cuando alguien se interese.</p>
               {enlace && (
                 <div className="enl">
                   <h3>Guarda tu enlace privado</h3>
@@ -236,8 +175,6 @@ function Contenido({ ev, modo, onCerrar, onVerMas, onEnviado, ...c }: Props & Ca
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </dialog>
+    </Ventana>
   );
 }

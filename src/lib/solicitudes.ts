@@ -1,7 +1,13 @@
 import type { Modo } from "./tipos";
 
 /** Lo que cualquiera puede ver de una solicitud: nunca nombre ni número. */
-export type Solicitud = { modo: Modo; cantidad: number; precio: number; tipo: string | null; desde: string };
+export type Solicitud = {
+  /** Para decir cuál interesa. Falta en las que acaba de publicar esta persona. */
+  id?: string;
+  /** La publicó esta persona en esta visita */
+  propia?: true;
+  modo: Modo; cantidad: number; precio: number; tipo: string | null; desde: string;
+};
 
 /** Lo que ve quien abre su enlace privado. */
 export type MiSolicitud = {

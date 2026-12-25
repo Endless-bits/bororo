@@ -6,7 +6,7 @@ import { cuando, pesos } from "@/lib/fechas";
 import { abreLista, cierraLista, pocoMovimiento, type VueloLista } from "@/lib/movimiento";
 import { boletas, haceCuanto, ordena, RANGOS, rangoDe, type Solicitud } from "@/lib/solicitudes";
 import type { Evento, Modo } from "@/lib/tipos";
-import { Atras } from "./Iconos";
+import { Atras, Chulo } from "./Iconos";
 import { Flyer } from "./Tarjeta";
 
 export const EN_RESUMEN = 4;
@@ -17,11 +17,35 @@ export const Precio = ({ precio }: { precio: number }) => (
   <span className="pre" style={color(precio)}>${pesos(precio)}<em>c/u</em></span>
 );
 
-function Fila({ s, ahora, i }: { s: Solicitud; ahora: number; i: number }) {
+/** Al tocar un precio empieza "Me interesa". `enviados` son las solicitudes por las que ya preguntó. */
+export type Interes = { enviados: ReadonlySet<string>; onElegir: (s: Solicitud & { id: string }) => void };
+
+function PrecioTocable({ s, interes }: { s: Solicitud; interes: Interes }) {
+  const { id } = s;
+  if (!id || s.propia) return <Precio precio={s.precio} />;
+  const texto = <>${pesos(s.precio)}<em>c/u</em></>;
+  // Conserva data-int: al cerrar la hoja, el foco vuelve aquí.
+  if (interes.enviados.has(id)) return <span className="pre hecho" tabIndex={-1} data-int={id} style={color(s.precio)}><Chulo />{texto}</span>;
+  return (
+    <button
+      type="button" className="pre tap" data-int={id} style={color(s.precio)} aria-haspopup="dialog"
+      aria-label={`${s.modo === "tengo" ? "Me interesa" : "Yo tengo"}: ${boletas(s.cantidad)} a $${pesos(s.precio)} cada una`}
+      onClick={() => interes.onElegir({ ...s, id })}
+    >{texto}</button>
+  );
+}
+
+function Pista({ xs, ver }: { xs: Solicitud[]; ver: Modo }) {
+  if (!xs.some((s) => s.id && !s.propia)) return null;
+  return <p className="pista">{ver === "tengo" ? "Toca el precio de la boleta que te interesa." : "Toca el precio si tienes la boleta que buscan."}</p>;
+}
+
+function Fila({ s, ahora, i, interes }: { s: Solicitud; ahora: number; i: number; interes: Interes }) {
+  const nota = s.propia ? "es tuya" : s.id && interes.enviados.has(s.id) ? "enviado" : "";
   return (
     <li data-fila style={{ "--i": Math.min(i % TANDA, 8) } as CSSProperties}>
-      <span><b>{boletas(s.cantidad)}</b><small>{[s.tipo, haceCuanto(s.desde, ahora)].filter(Boolean).join(" · ")}</small></span>
-      <Precio precio={s.precio} />
+      <span><b>{boletas(s.cantidad)}</b><small>{[s.tipo, haceCuanto(s.desde, ahora), nota].filter(Boolean).join(" · ")}</small></span>
+      <PrecioTocable s={s} interes={interes} />
     </li>
   );
 }
@@ -30,8 +54,8 @@ const TITULO = { tengo: "Boletas en venta", busco: "Lo que pagarían" };
 const ORDEN = { tengo: "Primero las más baratas", busco: "Primero quienes pagan más" };
 
 /** Las primeras solicitudes, dentro de la página del evento. */
-export function Resumen({ ev, todas, ver, ahora, onAbrir }: {
-  ev: Evento; todas: Solicitud[]; ver: Modo; ahora: number; onAbrir: (e: MouseEvent<HTMLAnchorElement>) => void;
+export function Resumen({ ev, todas, ver, ahora, interes, onAbrir }: {
+  ev: Evento; todas: Solicitud[]; ver: Modo; ahora: number; interes: Interes; onAbrir: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const xs = ordena(todas, ver);
   return (
@@ -39,7 +63,8 @@ export function Resumen({ ev, todas, ver, ahora, onAbrir }: {
       <div className="lista" key={ver} data-resumen>
         <h2>{TITULO[ver]}</h2>
         <p className="ord">{ORDEN[ver]}</p>
-        <ul className="filas">{xs.slice(0, EN_RESUMEN).map((s, i) => <Fila key={i} s={s} ahora={ahora} i={i} />)}</ul>
+        <Pista xs={xs} ver={ver} />
+        <ul className="filas">{xs.slice(0, EN_RESUMEN).map((s, i) => <Fila key={i} s={s} ahora={ahora} i={i} interes={interes} />)}</ul>
         {xs.length > EN_RESUMEN && (
           <a className="mas" data-mas href={`/evento/${ev.slug}/boletas${ver === "busco" ? "?ver=busco" : ""}`} onClick={onAbrir}>
             Ver las {xs.length} solicitudes
@@ -52,8 +77,8 @@ export function Resumen({ ev, todas, ver, ahora, onAbrir }: {
 }
 
 /** Todas las solicitudes, en su propia dirección. El flyer y las primeras filas vuelan desde el evento. */
-export function TodasSolicitudes({ ev, todas, cargando, ver, ahora, vuelo, evento, onVer, onCerrar, onPublicar }: {
-  ev: Evento; todas: Solicitud[]; cargando: boolean; ver: Modo; ahora: number; vuelo: VueloLista | null;
+export function TodasSolicitudes({ ev, todas, cargando, ver, ahora, interes, vuelo, evento, onVer, onCerrar, onPublicar }: {
+  ev: Evento; todas: Solicitud[]; cargando: boolean; ver: Modo; ahora: number; interes: Interes; vuelo: VueloLista | null;
   /** El evento que quedó debajo: ahí regresa el flyer */
   evento: RefObject<HTMLElement | null>;
   onVer: (m: Modo) => void; onCerrar: () => void; onPublicar: (m: Modo) => void;
@@ -133,8 +158,9 @@ export function TodasSolicitudes({ ev, todas, cargando, ver, ahora, vuelo, event
             )}
           </div>
           <div className="wrap cuerpo">
+            <Pista xs={xs} ver={ver} />
             <ul className={"filas" + (tocado ? " entran" : "")} key={`${ver}${rango}`}>
-              {xs.slice(0, tope).map((s, i) => <Fila key={i} s={s} ahora={ahora} i={i} />)}
+              {xs.slice(0, tope).map((s, i) => <Fila key={i} s={s} ahora={ahora} i={i} interes={interes} />)}
             </ul>
             <p className="car" ref={fin} role="status">
               {cargando ? "Cargando…" : faltan ? "Cargando más…" : xs.length ? "Estas son todas" : ver === "tengo" ? "Aún nadie vende la suya" : "Aún nadie busca boleta"}

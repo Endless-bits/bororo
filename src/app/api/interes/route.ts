@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { puedeGuardar, llama } from "@/lib/base";
 import { avisaEquipo } from "@/lib/correo";
+import { origenDe } from "@/lib/origen";
 import { PRECIO_MAXIMO, PRECIO_MINIMO, tipoValido } from "@/lib/solicitudes";
 
 const Interes = z.object({
@@ -27,13 +27,10 @@ export async function POST(req: Request) {
   if (d.web) return responde(200);
   if (!puedeGuardar) return responde(503, "solo lectura");
 
-  // Se guarda una huella, nunca la IP.
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const origen = createHash("sha256").update(`${process.env.SAL_HUELLA ?? ""}:${ip}`).digest("hex");
   try {
     const r = await llama<{ estado: string; clave?: string }>("publicar_solicitud", {
       p_evento: d.evento, p_modo: d.modo, p_celular: d.celular, p_cantidad: d.cantidad,
-      p_tipo: d.tipo, p_precio: d.precio, p_acepta: d.acepta, p_origen: origen,
+      p_tipo: d.tipo, p_precio: d.precio, p_acepta: d.acepta, p_origen: origenDe(req),
     });
     if (r.estado === "ok") {
       revalidateTag(`solicitudes:${d.evento}`, { expire: 0 });

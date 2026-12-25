@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { esPrueba } from "./base";
 import { CORREO, MARCA, SITIO } from "./config";
 import { traeEventos } from "./eventos";
 import { cuando, pesos } from "./fechas";
@@ -73,16 +74,55 @@ export async function avisaRetiro(s: MiSolicitud, motivo: "logrado" | "desiste")
   ]);
 }
 
+export type Interesado = {
+  solicitud: number; modo: Modo; cantidad: number; tipo: string | null; precio: number;
+  evento: string; nombre: string; fecha: string; hora: string;
+  /** Número de quien publicó. Falta si CLAVE_AVISOS no coincide con la de la base */
+  publico: string | null;
+};
+
+const chat = (celular: string, texto: string) => `https://wa.me/57${celular}?text=${encodeURIComponent(texto)}`;
+
+/** Avisa que a alguien le interesa una solicitud: los dos números y los mensajes listos para escribirles. */
+export async function avisaInteres(s: Interesado, celular: string, precioVisto: number): Promise<void> {
+  const vende = s.modo === "tengo", una = s.cantidad === 1;
+  const que = [boletas(s.cantidad), s.tipo].filter(Boolean).join(" ");
+  const precio = `$${pesos(s.precio)}${una ? "" : " cada una"}`;
+  const hola = `Hola, te escribimos de ${MARCA}.`;
+  const primero = vende
+    ? `${hola} A alguien le ${una ? "interesa tu" : `interesan tus ${s.cantidad}`} ${una ? "boleta" : "boletas"}${s.tipo ? ` ${s.tipo}` : ""} para “${s.nombre}”, a ${precio}. ¿${una ? "Sigue disponible" : "Siguen disponibles"}? Si quieres, le pasamos tu número para que hablen.`
+    : `${hola} Publicaste que buscas ${que} para “${s.nombre}”, hasta ${precio}, y alguien quiere ofrecerte. ¿Todavía buscas? Si quieres, le pasamos tu número para que hablen.`;
+  const segundo = vende
+    ? `${hola} ${una ? "La" : `Las ${s.cantidad}`} ${una ? "boleta" : "boletas"}${s.tipo ? ` ${s.tipo}` : ""} para “${s.nombre}” ${una ? "sigue disponible" : "siguen disponibles"}, a ${precio}. ¿Le pasamos tu número a quien vende y te damos el suyo?`
+    : `${hola} Quien busca ${que} para “${s.nombre}” todavía ${una ? "la" : "las"} necesita y pagaría hasta ${precio}. ¿Le pasamos tu número y te damos el suyo?`;
+  const quien = vende ? "Quien vende" : "Quien busca", otro = vende ? "A quien le interesa" : "Quien ofrece";
+  await envia(`${vende ? "Le interesa una boleta" : "Ofrece una boleta"}: ${s.nombre}`, [
+    ["Evento", s.nombre, `${SITIO}/evento/${s.evento}`],
+    ["Fecha", cuando(s.fecha, s.hora)],
+    ["Solicitud", `${vende ? "En venta" : "Buscan"}: ${boletas(s.cantidad)}`],
+    ...(s.tipo ? ([["Tipo de boleta", s.tipo]] as Dato[]) : []),
+    ["Precio por boleta", `$${pesos(s.precio)}${precioVisto === s.precio ? "" : ` (esta persona vio $${pesos(precioVisto)})`}`],
+    s.publico ? [quien, `+57 ${s.publico}`, `https://wa.me/57${s.publico}`] : [quien, `Búscalo en Supabase: tabla interesados, id ${s.solicitud}`],
+    [otro, `+57 ${celular}`, `https://wa.me/57${celular}`],
+    ...(s.publico === celular ? ([["Ojo", "Es el mismo número que publicó la solicitud"]] as Dato[]) : []),
+    hora(),
+    ...(s.publico ? ([["Primero", `Escribirle a ${vende ? "quien vende" : "quien busca"}`, chat(s.publico, primero)]] as Dato[]) : []),
+    ["Si acepta", `Escribirle a ${vende ? "quien le interesa" : "quien ofrece"}`, chat(celular, segundo)],
+  ]);
+}
+
 async function envia(asunto: string, datos: Dato[]): Promise<void> {
   const llave = process.env.RESEND_API_KEY;
   if (!llave) return;
   try {
     const copias = (process.env.COPIA_AVISOS ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+    // Las pruebas no llegan al buzón del equipo: solo a COPIA_AVISOS.
+    if (esPrueba && !copias.length) return;
     const cuerpo = JSON.stringify({
       from: `${MARCA} <${process.env.CORREO_AVISOS || "avisos@bororo.co"}>`,
-      to: [CORREO],
-      ...(copias.length ? { cc: copias } : {}),
-      subject: asunto,
+      to: esPrueba ? copias : [CORREO],
+      ...(copias.length && !esPrueba ? { cc: copias } : {}),
+      subject: esPrueba ? `[PRUEBA] ${asunto}` : asunto,
       text: datos.map(([k, v, url]) => `${k}: ${v}${url ? ` (${url})` : ""}`).join("\n"),
       html: `<table style="font:16px/1.5 sans-serif;border-collapse:collapse">${datos.map(([k, v, url]) =>
         `<tr><td style="padding:4px 16px 4px 0;color:#666">${k}</td><td><b>${url ? `<a href="${url}">${seguro(v)}</a>` : seguro(v)}</b></td></tr>`).join("")}</table>`,

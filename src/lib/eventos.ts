@@ -30,13 +30,8 @@ async function lee(): Promise<Evento[]> {
   return filas
     .filter((f) => !(f.es_ejemplo && INDEXAR))
     .map(({ es_ejemplo, ...e }) => {
-      const muestra = es_ejemplo ? EJEMPLO.find((x) => x.slug === e.slug) : undefined;
-      return {
-        ...e,
-        flyer: e.flyer && !/^(\/|https?:)/.test(e.flyer) ? urlFlyer(e.flyer) : e.flyer,
-        buscan: e.buscan + (muestra?.buscan ?? 0),
-        venden: e.venden + (muestra?.venden ?? 0),
-      };
+      void es_ejemplo;
+      return { ...e, flyer: e.flyer && !/^(\/|https?:)/.test(e.flyer) ? urlFlyer(e.flyer) : e.flyer };
     });
 }
 

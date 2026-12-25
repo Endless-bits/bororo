@@ -4,11 +4,13 @@ const URL_BASE = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const LLAVE = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 export const hayBase = !!(URL_BASE && LLAVE);
+/** true = conectado a la base de prueba (solo la rama dev). El sitio principal nunca lo es. */
+export const esPrueba = process.env.BASE_DE_PRUEBA === "1" && process.env.VERCEL_ENV !== "production";
 /**
- * dev, staging y las demás vistas previas leen los mismos eventos que el sitio
- * principal, pero no guardan: sus pruebas se mezclarían con los datos reales.
+ * staging y las demás vistas previas leen los mismos eventos que el sitio principal,
+ * pero no guardan: sus pruebas se mezclarían con los datos reales.
  */
-export const puedeGuardar = hayBase && (!process.env.VERCEL || process.env.VERCEL_ENV === "production");
+export const puedeGuardar = hayBase && (!process.env.VERCEL || process.env.VERCEL_ENV === "production" || esPrueba);
 export const urlFlyer = (archivo: string) => `${URL_BASE}/storage/v1/object/public/flyers/${encodeURIComponent(archivo)}`;
 
 /** Funciones que solo leen datos públicos: también sirven en las vistas previas. */
